@@ -9,7 +9,8 @@ def test_contract_alerts_load_into_dataclasses(repo) -> None:
     alerts = json.loads((repo / "contracts" / "alerts.out.json").read_text())
     score = json.loads((repo / "contracts" / "score.out.json").read_text())
     out = parse_scan_json(json.dumps({"alerts": alerts, "score": score}))
-    assert {a.rule for a in out.alerts} == {"SECRETS_FILE_READ", "ENV_DUMP_EGRESS", "SSH_PERSISTENCE"}
+    expected_rules = {"SECRETS_FILE_READ", "ENV_DUMP_EGRESS", "SSH_PERSISTENCE"}
+    assert {a.rule for a in out.alerts} == expected_rules
     assert all(a.why for a in out.alerts)
     assert out.score.session == "abc123"
 
