@@ -18,4 +18,7 @@ eval:
 demo:
 	python -m awpy demo
 demo-kernel:
-	env HOME=$(CURDIR)/demo/kernel/fakehome ./core/build/aw kernel --run bash demo/kernel/fake-agent.sh
+	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh
+
+e2e-kernel:
+	@if [ "$$AGENTWATCH_KERNEL_E2E" = "1" ]; then bash demo/kernel/e2e.sh; else echo "skipped: no CAP_BPF (set AGENTWATCH_KERNEL_E2E=1)"; fi

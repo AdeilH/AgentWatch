@@ -24,3 +24,14 @@ struct aw_wire_event {
   char path[AW_PATH_LEN];
   char argv[AW_ARGV_BYTES];
 };
+
+#define AW_SUFFIX_LEN 64 /* sensitive suffix storage (12.2) */
+
+struct aw_suffix {
+  __u8 len;
+  char str[AW_SUFFIX_LEN];
+};
+
+struct aw_path_scratch {
+  char path[AW_PATH_LEN];
+};

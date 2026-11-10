@@ -111,6 +111,21 @@ int on_exit(void *ctx) {  /* fields unused: attribution uses current task */
     return 0;
 }
 
+SEC("tp/syscalls/sys_enter_openat")
+int on_openat(struct trace_event_raw_sys_enter *ctx) {
+    __u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    if (!is_agent(tgid))
+        return 0;
+
+    struct aw_wire_event *e = reserve(AW_EV_OPEN);
+    if (!e)
+        return 0;
+    e->flags = (__s64)ctx->args[2]; /* userspace: write flags -> file_edit, else sensitive filter */
+    bpf_probe_read_user_str(e->path, AW_PATH_LEN, (const char *)ctx->args[1]);
+    bpf_ringbuf_submit(e, 0);
+    return 0;
+}
+
 SEC("kprobe/tcp_v4_connect")
 int BPF_KPROBE(on_connect4, struct sock *sk, struct sockaddr *uaddr, int addr_len) {
     __u32 tgid = bpf_get_current_pid_tgid() >> 32;

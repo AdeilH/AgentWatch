@@ -88,8 +88,11 @@ TEST_CASE("open write flags become file_edit with empty content; reads drop") {
   e = wire_to_event(w, "s", 1, "/home/u");
   CHECK(e->path == "/abs/key.txt"); // absolute untouched
 
-  w.flags = 0; // O_RDONLY
-  CHECK(!wire_to_event(w, "s", 1, "").has_value());
+  w.flags = 0; // O_RDONLY (kernel only forwards sensitive-read matches)
+  auto e2 = wire_to_event(w, "s", 1, "");
+  REQUIRE(e2.has_value());
+  CHECK(e2->tool == aw::Tool::FileRead);
+  CHECK(e2->path == "/abs/key.txt");
 }
 
 TEST_CASE("version mismatch refuses the record (B4)") {

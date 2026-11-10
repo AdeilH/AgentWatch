@@ -37,6 +37,8 @@ constexpr std::uint8_t kEvOpen = 3;
                                           const std::vector<std::uint8_t> &dst, std::uint16_t port);
 // openat flags -> write intent (O_WRONLY/O_RDWR/O_APPEND/O_TRUNC, spec §12.2).
 [[nodiscard]] bool openat_is_write(std::int64_t flags);
+// Suffix watch list (D19: userspace filtering — the verifier rejected in-kernel loops).
+[[nodiscard]] bool is_sensitive_path(const std::string &path);
 // Joins argv tokens back into one command line (single source with EXEC mapping).
 [[nodiscard]] std::string join_argv(const std::vector<std::string> &argv);
 // Applies cwd to a relative path (D7). Absolute paths pass through.

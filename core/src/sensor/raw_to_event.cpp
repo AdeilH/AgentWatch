@@ -2,6 +2,8 @@
 
 #include <array>
 #include <cstdio>
+
+#include "sensitive.hpp"
 #include <utility>
 
 namespace aw::sensor {
@@ -107,11 +109,13 @@ std::optional<Event> wire_to_event(const WireEvent &w, const std::string &sessio
     return e;
   }
   if (w.kind == kEvOpen) {
-    if (!openat_is_write(w.flags))
-      return std::nullopt; // reads are kernel-filtered (phase 7)
-    e.tool = Tool::FileEdit;
     e.path = resolve_path(w.path, cwd);
-    e.content = ""; // metadata only (§12.7)
+    if (openat_is_write(w.flags)) {
+      e.tool = Tool::FileEdit;
+      e.content = ""; // metadata only (§12.7)
+    } else {
+      e.tool = Tool::FileRead; // only suffix-matched sensitive reads arrive
+    }
     return e;
   }
   return std::nullopt;

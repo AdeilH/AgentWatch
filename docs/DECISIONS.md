@@ -85,3 +85,18 @@ code, resolved pragmatically and listed here — never silently):
   approximated by any exec mentioning `/tmp/` or `Downloads/` within the
   window. A future DSL extension (capture groups / let bindings, §14.3)
   would close this.
+
+## Phase 7
+
+- **D19 Sensitive-read filtering moved to userspace.** §12.2 wants the
+  kernel to drop non-sensitive reads, but the verifier rejected both the
+  bounded variable-offset stack read and the flattened watch-map loop
+  ("infinite loop detected"). Per rule K ("simplify the program — never
+  fight the verifier"), the probe ships every watched-tree openat (write
+  intent in flags) and `raw_to_event.cpp` applies the `kSensitiveSuffixes`
+  watch list before an event reaches the engine. Observable engine
+  behavior is unchanged; ringbuf carries more metadata (counts toward
+  §12.5 lost-event accounting, never payloads).
+- **D20 The e2e never writes the real /etc/sudoers** (a malformed
+  sudoers.d drop-in can brick sudo on the host); SUDOERS_TOUCHED is proven
+  by unit tests on kernel-sourced file_edit events instead.

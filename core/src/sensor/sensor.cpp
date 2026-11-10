@@ -25,6 +25,7 @@
 #include "raw_to_event.hpp"
 #include "report.hpp"
 #include "score.hpp"
+#include "sensitive.hpp"
 #include "wire.hpp"
 
 namespace aw::sensor {
