@@ -1,0 +1,54 @@
+# AgentWatch — Design Decision Log
+
+Every non-obvious call made while implementing the spec lives here, newest
+phase first inside each phase block. The spec (`docs/SPEC.md`) is the source
+of truth; where it was ambiguous or self-conflicting, the resolution is
+recorded below with the section numbers involved.
+
+## Phase 0
+
+- **D1 Toolchain pinned to clang-18** for C++, BPF and (later) libFuzzer —
+  one compiler across all layers; `g++-13` installed as a fallback
+  toolchain but not used. (§3)
+- **D2 CMake preset `release` hardcodes clang-18** (Linux VM path).
+  macOS/CI override compilers via environment; the preset is the local
+  default, not a portability promise. (§3, Makefile)
+- **D3 Trailing `;` after `patterns { ... }` and rule `}` is accepted
+  optionally.** The §6.3 EBNF shows `pattern_block = ... ";"` but the §6.2
+  example ruleset has no semicolons. We accept both — a strict superset.
+  (§6.2 vs §6.3)
+- **D4 `why` is enforced as required** by the validator, even though the
+  grammar marks it optional, because §7 states "the `why` string is
+  required and shown in every alert". (§6.3 vs §7)
+- **D5 The demo-kernel target wraps `aw` itself with
+  `env HOME=demo/kernel/fakehome`** instead of the spec's
+  `aw kernel --run env HOME=... bash ...`. Reason: `~` expands to `$HOME`
+  of the *evaluating* process (§6.5); with the env-prefix inside `--run`,
+  the watched child's HOME differs from aw's HOME and `SSH_PERSISTENCE`
+  could never fire from kernel truth. Wrapping aw makes engine expansion
+  and the sandbox agree, and nothing real is touched. (§12.4, §13.2)
+- **D6 Canonical JSON = nlohmann default object serialization** (keys
+  sorted, no whitespace). One definition, used for hashing and stored
+  records alike. (§9)
+- **D7 Kernel `openat` paths are resolved in userspace**: relative paths
+  are joined with the watched process' cwd from `/proc/<pid>/cwd` at
+  conversion time; failures keep the raw path. BPF stays
+  string-processing-free beyond bounded copies. (§12.2, K4)
+- **D8 CI YAML is written and validated structurally, but this VM repo has
+  no GitHub remote** — CI jobs are mirrored by local Make targets, which
+  are the gates that actually run per phase. (§3)
+
+Known spec conflicts to resolve while building (kept as TODO(question) in
+code, resolved pragmatically and listed here — never silently):
+
+- **Q1 `HIGH_ENTROPY_EGRESS` needs "host not seen earlier in the session"**
+  (§7) but the frozen §6.3 grammar has no novelty primitive. The rule ships
+  with the expressible half (POST + body_size > 1024); the novelty
+  condition is a documented gap, not a grammar change.
+- **Q2 `AGENT_TREE_SHELL` needs the parent-chain fact** (§7) while `ppid`
+  is explicitly "not a DSL field" (§12.3). Shipped as: kernel-observed exec
+  of a shell binary with a single-token argv (no arguments → interactive
+  shell), which is the observable signature of the same behavior.
+- **Q3 `DESTRUCTIVE_RM` needs "outside the project directory"** (§7) which
+  the DSL cannot know. Shipped as `rm -rf` against system prefixes
+  (`/etc /usr /var /boot /lib* /bin /sbin`).

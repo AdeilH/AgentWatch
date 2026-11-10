@@ -1,0 +1,41 @@
+cmake_minimum_required(VERSION 3.20)
+project(agentwatch CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/../VERSION AW_VERSION)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/version.h @ONLY)
+
+option(AGENTWATCH_BUILD_KERNEL "Build the Linux eBPF sensor" ON)
+option(AGENTWATCH_BUILD_FUZZ "Build libFuzzer targets (clang only)" OFF)
+
+if(AGENTWATCH_BUILD_KERNEL)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(STATUS "kernel sensor: Linux only — building without sensor")
+    set(AGENTWATCH_BUILD_KERNEL OFF)
+  else()
+    find_package(PkgConfig QUIET)
+    if(PkgConfig_FOUND)
+      pkg_check_modules(LIBBPF IMPORTED_TARGET libbpf>=1.0)
+    endif()
+    if(NOT LIBBPF_FOUND)
+      message(WARNING "libbpf >= 1.0 not found — building without kernel sensor")
+      set(AGENTWATCH_BUILD_KERNEL OFF)
+    endif()
+  endif()
+endif()
+
+add_executable(aw src/main.cpp)
+target_include_directories(aw PRIVATE ${CMAKE_CURRENT_BINARY_DIR} vendor)
+
+enable_testing()
+add_executable(aw_tests tests/version_test.cpp)
+target_include_directories(aw_tests PRIVATE vendor)
+add_test(NAME unit COMMAND aw_tests)
+
+if(AGENTWATCH_BUILD_KERNEL)
+  enable_language(C)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../kernel kernel-build)
+endif()

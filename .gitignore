@@ -1,0 +1,7 @@
+core/build/
+kernel/build/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.audit.jsonl

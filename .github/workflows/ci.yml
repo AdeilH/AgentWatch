@@ -1,0 +1,47 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  cpp:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: install (linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang-18 clang-format-18 libbpf-dev libelf-dev zlib1g-dev
+      - name: configure
+        run: cmake -S core -B core/build --preset release
+      - name: build
+        run: cmake --build core/build
+      - name: format
+        if: runner.os == 'Linux'
+        run: make fmt
+      - name: check ruleset
+        run: ./core/build/aw check rules
+      - name: tests
+        run: ctest --test-dir core/build --output-on-failure
+  kernel-bpf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 libbpf-dev libelf-dev zlib1g-dev linux-tools-common linux-tools-generic
+      - name: configure + build bpf object
+        run: |
+          cmake -S core -B core/build --preset release
+          cmake --build core/build --target bpf_object
+      - name: fuzz (10s each)
+        run: cmake --build core/build --target fuzz && ctest --test-dir core/build -R fuzz --output-on-failure
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ruff pytest
+      - run: ruff check python
+      - run: pytest python -q
