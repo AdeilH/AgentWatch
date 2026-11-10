@@ -1,0 +1,30 @@
+#pragma once
+// Hand-rolled arg parsing (spec §8). Exit codes: 0 clean, 1 alerts, 2 usage/IO/priv/error.
+#include <string>
+#include <vector>
+
+#include "parser.hpp"
+#include "result.hpp"
+
+namespace aw {
+
+enum class Mode { Scan, Watch, Kernel, Verify, Check, Version };
+
+struct Options {
+  Mode mode = Mode::Version;
+  std::string input;
+  std::string rules_dir = "rules";
+  std::string audit_path;
+  bool json = false;
+  Format format = Format::Auto;
+  bool has_run = false;
+  std::vector<std::string> run_cmd;
+  bool has_pid = false;
+  std::int64_t pid = 0;
+  std::int64_t max_events = 100000;
+};
+
+[[nodiscard]] Result<Options> parse_args(int argc, const char *const *argv);
+[[nodiscard]] const char *usage_text();
+
+} // namespace aw

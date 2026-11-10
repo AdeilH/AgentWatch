@@ -19,6 +19,7 @@ public:
 
   [[nodiscard]] bool is_ok() const { return v_.index() == 0; }
   [[nodiscard]] const T &value() const { return std::get<0>(v_); }
+  [[nodiscard]] T &value() { return std::get<0>(v_); }
   [[nodiscard]] const E &error() const { return std::get<1>(v_); }
 
 private:

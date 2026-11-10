@@ -28,8 +28,13 @@ if(AGENTWATCH_BUILD_KERNEL)
 endif()
 
 add_library(awcore STATIC
+  src/cli.cpp
   src/event.cpp
   src/parser.cpp
+  src/dsl/ast.cpp
+  src/dsl/lexer.cpp
+  src/dsl/parse.cpp
+  src/dsl/validate.cpp
   vendor/sha256.cpp
 )
 target_include_directories(awcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR})
@@ -45,6 +50,8 @@ add_executable(aw_tests
   tests/main.cpp
   tests/event_test.cpp
   tests/parser_test.cpp
+  tests/lexer_test.cpp
+  tests/parse_test.cpp
   tests/contract_test.cpp
   tests/sha256_test.cpp
 )
@@ -53,11 +60,13 @@ target_link_libraries(aw_tests PRIVATE awcore)
 add_test(NAME unit COMMAND aw_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 if(AGENTWATCH_BUILD_FUZZ)
-  add_executable(fuzz_parser fuzz/fuzz_parser.cpp)
-  target_link_libraries(fuzz_parser PRIVATE awcore)
-  target_compile_options(fuzz_parser PRIVATE -fsanitize=fuzzer)
-  target_link_options(fuzz_parser PRIVATE -fsanitize=fuzzer)
-  add_test(NAME fuzz_parser COMMAND fuzz_parser -max_total_time=10 -print_final_stats=1)
+  foreach(t fuzz_parser fuzz_dsl)
+    add_executable( fuzz/.cpp)
+    target_link_libraries( PRIVATE awcore)
+    target_compile_options( PRIVATE -fsanitize=fuzzer)
+    target_link_options( PRIVATE -fsanitize=fuzzer)
+    add_test(NAME  COMMAND  -max_total_time=10 -print_final_stats=1)
+  endforeach()
 endif()
 
 if(AGENTWATCH_BUILD_KERNEL)
