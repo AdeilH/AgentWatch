@@ -22,7 +22,7 @@ inline constexpr std::array<const char *, 16> kSensitiveSuffixes = {
     "logins.json", // BROWSER_CRED_ACCESS
     "keyrings",    // BROWSER_CRED_ACCESS (chromium)
     "_cookies",    // firefox cookies sqlite
-    "secring.gpg",   // .gnupg stores (suffix semantics; D21)
+    "secring.gpg", // .gnupg stores (suffix semantics; D21)
     "trustdb.gpg",
     "pubring.kbx",
     "private-keys-v1.d/",

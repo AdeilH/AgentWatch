@@ -37,6 +37,7 @@ add_library(awcore STATIC
   src/dsl/eval.cpp
   src/dsl/lexer.cpp
   src/dsl/parse.cpp
+  src/dsl/parse_expr.cpp
   src/dsl/validate.cpp
   src/report.cpp
   src/score.cpp

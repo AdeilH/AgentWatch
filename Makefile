@@ -16,7 +16,7 @@ check:
 eval:
 	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy eval corpus
 demo:
-	python -m awpy demo
+	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy demo
 demo-kernel:
 	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh
 
