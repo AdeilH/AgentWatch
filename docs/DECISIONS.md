@@ -52,3 +52,18 @@ code, resolved pragmatically and listed here — never silently):
 - **Q3 `DESTRUCTIVE_RM` needs "outside the project directory"** (§7) which
   the DSL cannot know. Shipped as `rm -rf` against system prefixes
   (`/etc /usr /var /boot /lib* /bin /sbin`).
+
+- **D10 Two sanctioned `catch` sites, not one.** C1 says the only catch is
+  the nlohmann parse site, but §6.5 requires regex operands to "compile at
+  load time (fail fast with the regex error)" — `std::regex` construction
+  throws. The second and last catch converts `std::regex_error` to a
+  `LoadError` with `file:line` (see `dsl/validate.cpp`). No exceptions ever
+  propagate.
+- **D11 Pattern references are resolved in place at load time**: `PatRef`
+  operands are replaced by their literal (`StrLit`/`ListLit`) per file, so
+  per-file pattern scoping is enforced once, and evaluation never touches
+  the pattern table (§6.5 "patterns are per-file, resolved at compile
+  time"). Pattern names colliding with field/operator words are rejected.
+- **D12 `Result` grew a mutable `value()` overload** so move-only AST
+  values (the `Not` node owns a `unique_ptr<Expr>`) can be moved out of
+  Results; the const overload is what call sites use by default.
