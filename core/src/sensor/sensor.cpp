@@ -113,7 +113,6 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   auto event = wire_to_event(w, ctx->session, ts, cwd);
   if (!event)
     return 0;
-  << std::endl;
   for (auto &a : ctx->engine->feed(*event))
     ctx->alerts->push_back(std::move(a));
   ctx->seen++;

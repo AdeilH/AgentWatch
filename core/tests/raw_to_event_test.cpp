@@ -99,13 +99,13 @@ TEST_CASE("open write flags become file_edit with empty content; reads drop") {
   REQUIRE(e2.has_value());
   CHECK(e2->tool == aw::Tool::FileRead);
   CHECK(e2->path == "/abs/.aws/credentials");
+}
+TEST_CASE("version mismatch refuses the record (B4)") {
+  auto w = exec_event({"x"}, "/bin/x");
+  w.version = 99;
+  CHECK(!wire_to_event(w, "s", 1, "").has_value());
+}
 
-  TEST_CASE("version mismatch refuses the record (B4)") {
-    auto w = exec_event({"x"}, "/bin/x");
-    w.version = 99;
-    CHECK(!wire_to_event(w, "s", 1, "").has_value());
-  }
-
-  TEST_CASE("session id is pid-starttime") {
-    CHECK(aw::sensor::make_session(1234, 5678) == "1234-5678");
-  }
+TEST_CASE("session id is pid-starttime") {
+  CHECK(aw::sensor::make_session(1234, 5678) == "1234-5678");
+}

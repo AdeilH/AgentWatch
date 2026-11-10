@@ -100,3 +100,8 @@ code, resolved pragmatically and listed here — never silently):
 - **D20 The e2e never writes the real /etc/sudoers** (a malformed
   sudoers.d drop-in can brick sudo on the host); SUDOERS_TOUCHED is proven
   by unit tests on kernel-sourced file_edit events instead.
+- **D21 Suffix matching can't express `~/.gnupg/**`**: a path *inside*
+  .gnupg does not end with ".gnupg/", so the watch list carries the common
+  store names (secring.gpg, trustdb.gpg, pubring.kbx,
+  private-keys-v1.d/) alongside the directory suffix. Deep exotic paths
+  are a documented gap of §12.2's suffix semantics.
