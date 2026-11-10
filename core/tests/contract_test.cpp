@@ -14,6 +14,7 @@
 #include "engine.hpp"
 #include "event.hpp"
 #include "parser.hpp"
+#include "report.hpp"
 #include "score.hpp"
 
 static std::vector<std::string> read_lines(const std::string &path) {

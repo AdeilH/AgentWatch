@@ -13,16 +13,6 @@
 
 namespace {
 
-int run_verify(const aw::Options &opts) {
-    const auto r = aw::verify_audit(opts.input);
-    if (!r.is_ok()) {
-        std::cerr << "verify: FAILED — " << r.error() << "\n";
-        return 1;
-    }
-    std::cout << "verify: OK — " << r.value() << " records\n";
-    return 0;
-}
-
 int run_check(const aw::Options &opts) {
   const auto rs = aw::dsl::load_ruleset(opts.input);
   if (!rs.is_ok()) {
@@ -31,6 +21,16 @@ int run_check(const aw::Options &opts) {
   }
   std::cout << "check: " << rs.value().rules.size() << " rules, " << rs.value().pattern_count
             << " patterns — OK\n";
+  return 0;
+}
+
+int run_verify(const aw::Options &opts) {
+  const auto r = aw::verify_audit(opts.input);
+  if (!r.is_ok()) {
+    std::cerr << "verify: FAILED — " << r.error() << "\n";
+    return 1;
+  }
+  std::cout << "verify: OK — " << r.value() << " records\n";
   return 0;
 }
 
@@ -60,6 +60,21 @@ int run_scan(const aw::Options &opts) {
   }
   const auto score = aw::score_alerts(alerts);
   aw::emit_output(alerts, score, session, opts.json);
+
+  const std::string audit_path =
+      opts.audit_path.empty() ? opts.input + ".audit.jsonl" : opts.audit_path;
+  auto writer = aw::AuditWriter::open(audit_path);
+  if (!writer.is_ok()) {
+    std::cerr << "error: " << writer.error() << "\n";
+    return 2;
+  }
+  for (const auto &a : alerts) {
+    const auto st = writer.value().append(aw::alert_to_json(a));
+    if (!st.is_ok()) {
+      std::cerr << "error: " << st.error() << "\n";
+      return 2;
+    }
+  }
   return alerts.empty() ? 0 : 1;
 }
 
@@ -77,10 +92,10 @@ int main(int argc, char **argv) {
     return 0;
   case aw::Mode::Check:
     return run_check(opts.value());
-  case aw::Mode::Scan:
-    return run_scan(opts.value());
   case aw::Mode::Verify:
     return run_verify(opts.value());
+  case aw::Mode::Scan:
+    return run_scan(opts.value());
   case aw::Mode::Watch:
   case aw::Mode::Kernel:
     std::cerr << "error: mode not built yet\n";
