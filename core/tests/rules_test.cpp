@@ -104,3 +104,53 @@ TEST_CASE("every single-event rule has a firing and a non-firing vector") {
   small_post.body_size = 10;
   CHECK(fired(small_post).empty());
 }
+
+TEST_CASE("sequence rules fire within the window from kernel truth") {
+  const auto rs = aw::dsl::load_ruleset("rules");
+  REQUIRE(rs.is_ok());
+  aw::Engine engine(rs.value(), "/home/u");
+
+  aw::Event env_dump;
+  env_dump.ts = 1;
+  env_dump.session = "k";
+  env_dump.source = "kernel";
+  env_dump.tool = aw::Tool::Exec;
+  env_dump.command = "/usr/bin/printenv";
+  env_dump.path = "/usr/bin/printenv";
+
+  aw::Event connect = env_dump;
+  connect.tool = aw::Tool::Network;
+  connect.command.clear();
+  connect.path.clear();
+  connect.url = "185.199.108.153:443";
+  connect.method = "CONNECT";
+
+  bool env_fired = false;
+  for (const auto &a : engine.feed(env_dump))
+    env_fired |= a.rule == "ENV_DUMP_EGRESS";
+  CHECK(!env_fired); // priming alone must not alert
+  bool fired = false;
+  for (const auto &a : engine.feed(connect))
+    fired |= a.rule == "ENV_DUMP_EGRESS";
+  CHECK(fired);
+
+  // The reverse order must not fire, and distance > 5 must expire the window.
+  aw::Engine engine2(rs.value(), "/home/u");
+  for (const auto &a : engine2.feed(connect))
+    (void)a;
+  for (const auto &a : engine2.feed(env_dump)) {
+    CHECK(a.rule != "ENV_DUMP_EGRESS");
+  }
+
+  aw::Engine engine3(rs.value(), "/home/u");
+  (void)engine3.feed(env_dump);
+  for (int i = 0; i < 6; ++i) {
+    aw::Event filler = env_dump;
+    filler.command = "/usr/bin/true filler";
+    for (const auto &a : engine3.feed(filler))
+      (void)a;
+  }
+  for (const auto &a : engine3.feed(connect)) {
+    CHECK(a.rule != "ENV_DUMP_EGRESS");
+  }
+}

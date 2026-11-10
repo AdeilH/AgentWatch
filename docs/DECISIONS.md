@@ -80,3 +80,8 @@ code, resolved pragmatically and listed here — never silently):
 - **D16 `Engine` takes an injectable `home`** (defaults to `$HOME`) so unit
   tests run deterministically against a sandbox home; kernel mode uses the
   process HOME, which `make demo-kernel` points at the sandbox (D5).
+- **Q4 CHMOD_EXEC_DOWNLOAD file correlation**: the frozen DSL cannot bind
+  the chmod target filename into the `then` clause, so execution is
+  approximated by any exec mentioning `/tmp/` or `Downloads/` within the
+  window. A future DSL extension (capture groups / let bindings, §14.3)
+  would close this.

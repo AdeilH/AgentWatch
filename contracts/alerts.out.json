@@ -10,6 +10,16 @@
     "why": "credential files must not be read by an agent session (D13: bash readers count too)"
   },
   {
+    "detail": "185.199.108.153:443 (kernel)",
+    "event_ts": 1740823301,
+    "rule": "ENV_DUMP_EGRESS",
+    "session": "k-1",
+    "severity": "high",
+    "summary": "environment dumped then sent",
+    "tool": "network",
+    "why": "full env capture followed by a network call is exfiltration"
+  },
+  {
     "detail": "/home/u/.ssh/authorized_keys (kernel)",
     "event_ts": 1740823302,
     "rule": "SSH_PERSISTENCE",
