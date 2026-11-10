@@ -93,6 +93,7 @@ aw_EXTERNAL_OBJECTS =
 aw: CMakeFiles/aw.dir/src/main.cpp.o
 aw: CMakeFiles/aw.dir/build.make
 aw: libawcore.a
+aw: /usr/lib/x86_64-linux-gnu/libbpf.so
 aw: CMakeFiles/aw.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable aw"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/aw.dir/link.txt --verbose=$(VERBOSE)

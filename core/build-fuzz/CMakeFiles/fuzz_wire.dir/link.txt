@@ -1,0 +1,1 @@
+/usr/bin/clang++-18 -O3 -DNDEBUG -fsanitize=fuzzer CMakeFiles/fuzz_wire.dir/fuzz/fuzz_wire.cpp.o -o fuzz_wire  libawcore.a /usr/lib/x86_64-linux-gnu/libbpf.so 

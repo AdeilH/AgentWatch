@@ -1,1 +1,1 @@
-/usr/bin/clang++-18 -O3 -DNDEBUG CMakeFiles/aw.dir/src/main.cpp.o -o aw  libawcore.a 
+/usr/bin/clang++-18 -O3 -DNDEBUG CMakeFiles/aw.dir/src/main.cpp.o -o aw  libawcore.a /usr/lib/x86_64-linux-gnu/libbpf.so 

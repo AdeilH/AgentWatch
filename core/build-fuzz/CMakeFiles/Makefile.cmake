@@ -59,5 +59,6 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/aw_tests.dir/DependInfo.cmake"
   "CMakeFiles/fuzz_parser.dir/DependInfo.cmake"
   "CMakeFiles/fuzz_dsl.dir/DependInfo.cmake"
+  "CMakeFiles/fuzz_wire.dir/DependInfo.cmake"
   "kernel-build/CMakeFiles/bpf_object.dir/DependInfo.cmake"
   )

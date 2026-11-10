@@ -1,1 +1,1 @@
-/usr/bin/clang++-18 -O3 -DNDEBUG -fsanitize=fuzzer CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o -o fuzz_parser  libawcore.a 
+/usr/bin/clang++-18 -O3 -DNDEBUG -fsanitize=fuzzer CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o -o fuzz_parser  libawcore.a /usr/lib/x86_64-linux-gnu/libbpf.so 

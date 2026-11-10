@@ -93,6 +93,7 @@ fuzz_dsl_EXTERNAL_OBJECTS =
 fuzz_dsl: CMakeFiles/fuzz_dsl.dir/fuzz/fuzz_dsl.cpp.o
 fuzz_dsl: CMakeFiles/fuzz_dsl.dir/build.make
 fuzz_dsl: libawcore.a
+fuzz_dsl: /usr/lib/x86_64-linux-gnu/libbpf.so
 fuzz_dsl: CMakeFiles/fuzz_dsl.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable fuzz_dsl"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/fuzz_dsl.dir/link.txt --verbose=$(VERBOSE)

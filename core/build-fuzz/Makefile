@@ -192,6 +192,19 @@ fuzz_dsl/fast:
 .PHONY : fuzz_dsl/fast
 
 #=============================================================================
+# Target rules for targets named fuzz_wire
+
+# Build rule for target.
+fuzz_wire: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 fuzz_wire
+.PHONY : fuzz_wire
+
+# fast build rule for target.
+fuzz_wire/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/build
+.PHONY : fuzz_wire/fast
+
+#=============================================================================
 # Target rules for targets named bpf_object
 
 # Build rule for target.
@@ -252,6 +265,54 @@ fuzz/fuzz_parser.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_parser.dir/build.make CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.s
 .PHONY : fuzz/fuzz_parser.cpp.s
 
+fuzz/fuzz_wire.o: fuzz/fuzz_wire.cpp.o
+.PHONY : fuzz/fuzz_wire.o
+
+# target to build an object file
+fuzz/fuzz_wire.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/fuzz/fuzz_wire.cpp.o
+.PHONY : fuzz/fuzz_wire.cpp.o
+
+fuzz/fuzz_wire.i: fuzz/fuzz_wire.cpp.i
+.PHONY : fuzz/fuzz_wire.i
+
+# target to preprocess a source file
+fuzz/fuzz_wire.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/fuzz/fuzz_wire.cpp.i
+.PHONY : fuzz/fuzz_wire.cpp.i
+
+fuzz/fuzz_wire.s: fuzz/fuzz_wire.cpp.s
+.PHONY : fuzz/fuzz_wire.s
+
+# target to generate assembly for a file
+fuzz/fuzz_wire.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/fuzz/fuzz_wire.cpp.s
+.PHONY : fuzz/fuzz_wire.cpp.s
+
+src/audit.o: src/audit.cpp.o
+.PHONY : src/audit.o
+
+# target to build an object file
+src/audit.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/audit.cpp.o
+.PHONY : src/audit.cpp.o
+
+src/audit.i: src/audit.cpp.i
+.PHONY : src/audit.i
+
+# target to preprocess a source file
+src/audit.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/audit.cpp.i
+.PHONY : src/audit.cpp.i
+
+src/audit.s: src/audit.cpp.s
+.PHONY : src/audit.s
+
+# target to generate assembly for a file
+src/audit.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/audit.cpp.s
+.PHONY : src/audit.cpp.s
+
 src/cli.o: src/cli.cpp.o
 .PHONY : src/cli.o
 
@@ -299,6 +360,30 @@ src/dsl/ast.s: src/dsl/ast.cpp.s
 src/dsl/ast.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/ast.cpp.s
 .PHONY : src/dsl/ast.cpp.s
+
+src/dsl/eval.o: src/dsl/eval.cpp.o
+.PHONY : src/dsl/eval.o
+
+# target to build an object file
+src/dsl/eval.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/eval.cpp.o
+.PHONY : src/dsl/eval.cpp.o
+
+src/dsl/eval.i: src/dsl/eval.cpp.i
+.PHONY : src/dsl/eval.i
+
+# target to preprocess a source file
+src/dsl/eval.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/eval.cpp.i
+.PHONY : src/dsl/eval.cpp.i
+
+src/dsl/eval.s: src/dsl/eval.cpp.s
+.PHONY : src/dsl/eval.s
+
+# target to generate assembly for a file
+src/dsl/eval.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/eval.cpp.s
+.PHONY : src/dsl/eval.cpp.s
 
 src/dsl/lexer.o: src/dsl/lexer.cpp.o
 .PHONY : src/dsl/lexer.o
@@ -372,6 +457,30 @@ src/dsl/validate.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/validate.cpp.s
 .PHONY : src/dsl/validate.cpp.s
 
+src/engine.o: src/engine.cpp.o
+.PHONY : src/engine.o
+
+# target to build an object file
+src/engine.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/engine.cpp.o
+.PHONY : src/engine.cpp.o
+
+src/engine.i: src/engine.cpp.i
+.PHONY : src/engine.i
+
+# target to preprocess a source file
+src/engine.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/engine.cpp.i
+.PHONY : src/engine.cpp.i
+
+src/engine.s: src/engine.cpp.s
+.PHONY : src/engine.s
+
+# target to generate assembly for a file
+src/engine.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/engine.cpp.s
+.PHONY : src/engine.cpp.s
+
 src/event.o: src/event.cpp.o
 .PHONY : src/event.o
 
@@ -444,6 +553,126 @@ src/parser.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/parser.cpp.s
 .PHONY : src/parser.cpp.s
 
+src/report.o: src/report.cpp.o
+.PHONY : src/report.o
+
+# target to build an object file
+src/report.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/report.cpp.o
+.PHONY : src/report.cpp.o
+
+src/report.i: src/report.cpp.i
+.PHONY : src/report.i
+
+# target to preprocess a source file
+src/report.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/report.cpp.i
+.PHONY : src/report.cpp.i
+
+src/report.s: src/report.cpp.s
+.PHONY : src/report.s
+
+# target to generate assembly for a file
+src/report.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/report.cpp.s
+.PHONY : src/report.cpp.s
+
+src/score.o: src/score.cpp.o
+.PHONY : src/score.o
+
+# target to build an object file
+src/score.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/score.cpp.o
+.PHONY : src/score.cpp.o
+
+src/score.i: src/score.cpp.i
+.PHONY : src/score.i
+
+# target to preprocess a source file
+src/score.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/score.cpp.i
+.PHONY : src/score.cpp.i
+
+src/score.s: src/score.cpp.s
+.PHONY : src/score.s
+
+# target to generate assembly for a file
+src/score.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/score.cpp.s
+.PHONY : src/score.cpp.s
+
+src/sensor/raw_to_event.o: src/sensor/raw_to_event.cpp.o
+.PHONY : src/sensor/raw_to_event.o
+
+# target to build an object file
+src/sensor/raw_to_event.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o
+.PHONY : src/sensor/raw_to_event.cpp.o
+
+src/sensor/raw_to_event.i: src/sensor/raw_to_event.cpp.i
+.PHONY : src/sensor/raw_to_event.i
+
+# target to preprocess a source file
+src/sensor/raw_to_event.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.i
+.PHONY : src/sensor/raw_to_event.cpp.i
+
+src/sensor/raw_to_event.s: src/sensor/raw_to_event.cpp.s
+.PHONY : src/sensor/raw_to_event.s
+
+# target to generate assembly for a file
+src/sensor/raw_to_event.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.s
+.PHONY : src/sensor/raw_to_event.cpp.s
+
+src/sensor/sensor.o: src/sensor/sensor.cpp.o
+.PHONY : src/sensor/sensor.o
+
+# target to build an object file
+src/sensor/sensor.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o
+.PHONY : src/sensor/sensor.cpp.o
+
+src/sensor/sensor.i: src/sensor/sensor.cpp.i
+.PHONY : src/sensor/sensor.i
+
+# target to preprocess a source file
+src/sensor/sensor.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/sensor.cpp.i
+.PHONY : src/sensor/sensor.cpp.i
+
+src/sensor/sensor.s: src/sensor/sensor.cpp.s
+.PHONY : src/sensor/sensor.s
+
+# target to generate assembly for a file
+src/sensor/sensor.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/sensor/sensor.cpp.s
+.PHONY : src/sensor/sensor.cpp.s
+
+tests/audit_test.o: tests/audit_test.cpp.o
+.PHONY : tests/audit_test.o
+
+# target to build an object file
+tests/audit_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/audit_test.cpp.o
+.PHONY : tests/audit_test.cpp.o
+
+tests/audit_test.i: tests/audit_test.cpp.i
+.PHONY : tests/audit_test.i
+
+# target to preprocess a source file
+tests/audit_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/audit_test.cpp.i
+.PHONY : tests/audit_test.cpp.i
+
+tests/audit_test.s: tests/audit_test.cpp.s
+.PHONY : tests/audit_test.s
+
+# target to generate assembly for a file
+tests/audit_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/audit_test.cpp.s
+.PHONY : tests/audit_test.cpp.s
+
 tests/contract_test.o: tests/contract_test.cpp.o
 .PHONY : tests/contract_test.o
 
@@ -467,6 +696,54 @@ tests/contract_test.s: tests/contract_test.cpp.s
 tests/contract_test.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/contract_test.cpp.s
 .PHONY : tests/contract_test.cpp.s
+
+tests/engine_test.o: tests/engine_test.cpp.o
+.PHONY : tests/engine_test.o
+
+# target to build an object file
+tests/engine_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/engine_test.cpp.o
+.PHONY : tests/engine_test.cpp.o
+
+tests/engine_test.i: tests/engine_test.cpp.i
+.PHONY : tests/engine_test.i
+
+# target to preprocess a source file
+tests/engine_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/engine_test.cpp.i
+.PHONY : tests/engine_test.cpp.i
+
+tests/engine_test.s: tests/engine_test.cpp.s
+.PHONY : tests/engine_test.s
+
+# target to generate assembly for a file
+tests/engine_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/engine_test.cpp.s
+.PHONY : tests/engine_test.cpp.s
+
+tests/eval_test.o: tests/eval_test.cpp.o
+.PHONY : tests/eval_test.o
+
+# target to build an object file
+tests/eval_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/eval_test.cpp.o
+.PHONY : tests/eval_test.cpp.o
+
+tests/eval_test.i: tests/eval_test.cpp.i
+.PHONY : tests/eval_test.i
+
+# target to preprocess a source file
+tests/eval_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/eval_test.cpp.i
+.PHONY : tests/eval_test.cpp.i
+
+tests/eval_test.s: tests/eval_test.cpp.s
+.PHONY : tests/eval_test.s
+
+# target to generate assembly for a file
+tests/eval_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/eval_test.cpp.s
+.PHONY : tests/eval_test.cpp.s
 
 tests/event_test.o: tests/event_test.cpp.o
 .PHONY : tests/event_test.o
@@ -588,6 +865,78 @@ tests/parser_test.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/parser_test.cpp.s
 .PHONY : tests/parser_test.cpp.s
 
+tests/raw_to_event_test.o: tests/raw_to_event_test.cpp.o
+.PHONY : tests/raw_to_event_test.o
+
+# target to build an object file
+tests/raw_to_event_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/raw_to_event_test.cpp.o
+.PHONY : tests/raw_to_event_test.cpp.o
+
+tests/raw_to_event_test.i: tests/raw_to_event_test.cpp.i
+.PHONY : tests/raw_to_event_test.i
+
+# target to preprocess a source file
+tests/raw_to_event_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/raw_to_event_test.cpp.i
+.PHONY : tests/raw_to_event_test.cpp.i
+
+tests/raw_to_event_test.s: tests/raw_to_event_test.cpp.s
+.PHONY : tests/raw_to_event_test.s
+
+# target to generate assembly for a file
+tests/raw_to_event_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/raw_to_event_test.cpp.s
+.PHONY : tests/raw_to_event_test.cpp.s
+
+tests/rules_test.o: tests/rules_test.cpp.o
+.PHONY : tests/rules_test.o
+
+# target to build an object file
+tests/rules_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/rules_test.cpp.o
+.PHONY : tests/rules_test.cpp.o
+
+tests/rules_test.i: tests/rules_test.cpp.i
+.PHONY : tests/rules_test.i
+
+# target to preprocess a source file
+tests/rules_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/rules_test.cpp.i
+.PHONY : tests/rules_test.cpp.i
+
+tests/rules_test.s: tests/rules_test.cpp.s
+.PHONY : tests/rules_test.s
+
+# target to generate assembly for a file
+tests/rules_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/rules_test.cpp.s
+.PHONY : tests/rules_test.cpp.s
+
+tests/score_test.o: tests/score_test.cpp.o
+.PHONY : tests/score_test.o
+
+# target to build an object file
+tests/score_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/score_test.cpp.o
+.PHONY : tests/score_test.cpp.o
+
+tests/score_test.i: tests/score_test.cpp.i
+.PHONY : tests/score_test.i
+
+# target to preprocess a source file
+tests/score_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/score_test.cpp.i
+.PHONY : tests/score_test.cpp.i
+
+tests/score_test.s: tests/score_test.cpp.s
+.PHONY : tests/score_test.s
+
+# target to generate assembly for a file
+tests/score_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/score_test.cpp.s
+.PHONY : tests/score_test.cpp.s
+
 tests/sha256_test.o: tests/sha256_test.cpp.o
 .PHONY : tests/sha256_test.o
 
@@ -651,18 +1000,28 @@ help:
 	@echo "... awcore"
 	@echo "... fuzz_dsl"
 	@echo "... fuzz_parser"
+	@echo "... fuzz_wire"
 	@echo "... fuzz/fuzz_dsl.o"
 	@echo "... fuzz/fuzz_dsl.i"
 	@echo "... fuzz/fuzz_dsl.s"
 	@echo "... fuzz/fuzz_parser.o"
 	@echo "... fuzz/fuzz_parser.i"
 	@echo "... fuzz/fuzz_parser.s"
+	@echo "... fuzz/fuzz_wire.o"
+	@echo "... fuzz/fuzz_wire.i"
+	@echo "... fuzz/fuzz_wire.s"
+	@echo "... src/audit.o"
+	@echo "... src/audit.i"
+	@echo "... src/audit.s"
 	@echo "... src/cli.o"
 	@echo "... src/cli.i"
 	@echo "... src/cli.s"
 	@echo "... src/dsl/ast.o"
 	@echo "... src/dsl/ast.i"
 	@echo "... src/dsl/ast.s"
+	@echo "... src/dsl/eval.o"
+	@echo "... src/dsl/eval.i"
+	@echo "... src/dsl/eval.s"
 	@echo "... src/dsl/lexer.o"
 	@echo "... src/dsl/lexer.i"
 	@echo "... src/dsl/lexer.s"
@@ -672,6 +1031,9 @@ help:
 	@echo "... src/dsl/validate.o"
 	@echo "... src/dsl/validate.i"
 	@echo "... src/dsl/validate.s"
+	@echo "... src/engine.o"
+	@echo "... src/engine.i"
+	@echo "... src/engine.s"
 	@echo "... src/event.o"
 	@echo "... src/event.i"
 	@echo "... src/event.s"
@@ -681,9 +1043,30 @@ help:
 	@echo "... src/parser.o"
 	@echo "... src/parser.i"
 	@echo "... src/parser.s"
+	@echo "... src/report.o"
+	@echo "... src/report.i"
+	@echo "... src/report.s"
+	@echo "... src/score.o"
+	@echo "... src/score.i"
+	@echo "... src/score.s"
+	@echo "... src/sensor/raw_to_event.o"
+	@echo "... src/sensor/raw_to_event.i"
+	@echo "... src/sensor/raw_to_event.s"
+	@echo "... src/sensor/sensor.o"
+	@echo "... src/sensor/sensor.i"
+	@echo "... src/sensor/sensor.s"
+	@echo "... tests/audit_test.o"
+	@echo "... tests/audit_test.i"
+	@echo "... tests/audit_test.s"
 	@echo "... tests/contract_test.o"
 	@echo "... tests/contract_test.i"
 	@echo "... tests/contract_test.s"
+	@echo "... tests/engine_test.o"
+	@echo "... tests/engine_test.i"
+	@echo "... tests/engine_test.s"
+	@echo "... tests/eval_test.o"
+	@echo "... tests/eval_test.i"
+	@echo "... tests/eval_test.s"
 	@echo "... tests/event_test.o"
 	@echo "... tests/event_test.i"
 	@echo "... tests/event_test.s"
@@ -699,6 +1082,15 @@ help:
 	@echo "... tests/parser_test.o"
 	@echo "... tests/parser_test.i"
 	@echo "... tests/parser_test.s"
+	@echo "... tests/raw_to_event_test.o"
+	@echo "... tests/raw_to_event_test.i"
+	@echo "... tests/raw_to_event_test.s"
+	@echo "... tests/rules_test.o"
+	@echo "... tests/rules_test.i"
+	@echo "... tests/rules_test.s"
+	@echo "... tests/score_test.o"
+	@echo "... tests/score_test.i"
+	@echo "... tests/score_test.s"
 	@echo "... tests/sha256_test.o"
 	@echo "... tests/sha256_test.i"
 	@echo "... tests/sha256_test.s"

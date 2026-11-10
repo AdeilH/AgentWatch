@@ -3,6 +3,7 @@
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/aw_tests.dir
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/fuzz_parser.dir
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/fuzz_dsl.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/fuzz_wire.dir
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/test.dir
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/edit_cache.dir
 /home/adeel/agentwatch/core/build-fuzz/CMakeFiles/rebuild_cache.dir

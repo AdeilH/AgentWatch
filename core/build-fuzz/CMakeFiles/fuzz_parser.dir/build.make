@@ -93,6 +93,7 @@ fuzz_parser_EXTERNAL_OBJECTS =
 fuzz_parser: CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o
 fuzz_parser: CMakeFiles/fuzz_parser.dir/build.make
 fuzz_parser: libawcore.a
+fuzz_parser: /usr/lib/x86_64-linux-gnu/libbpf.so
 fuzz_parser: CMakeFiles/fuzz_parser.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable fuzz_parser"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/fuzz_parser.dir/link.txt --verbose=$(VERBOSE)

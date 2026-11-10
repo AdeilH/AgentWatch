@@ -20,7 +20,7 @@ static WireEvent exec_event(const std::vector<std::string> &argv, const std::str
 }
 
 TEST_CASE("split_argv stops at empty token and caps at 8") {
-  std::string blob = "bash\0-c\0ls\0\0garbage-after-empty";
+  const std::string blob = std::string("bash\0-c\0ls\0\0garbage-after-empty\0", 32);
   const auto args = split_argv(blob);
   REQUIRE(args.size() == 3);
   CHECK(args[0] == "bash");

@@ -71,7 +71,7 @@ kernel-build/CMakeFiles/bpf_object: kernel-build/sensor.bpf.o
 kernel-build/sensor.bpf.o: /home/adeel/agentwatch/kernel/sensor.bpf.c
 kernel-build/sensor.bpf.o: kernel-build/vmlinux.h
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating sensor.bpf.o"
-	cd /home/adeel/agentwatch/core/build-fuzz/kernel-build && /usr/bin/clang-18 -target bpf -O2 -g -Wall -Werror -D__TARGET_ARCH_x86 -I/home/adeel/agentwatch/core/build-fuzz/kernel-build -I/home/adeel/agentwatch/kernel -c /home/adeel/agentwatch/kernel/sensor.bpf.c -o /home/adeel/agentwatch/core/build-fuzz/kernel-build/sensor.bpf.o
+	cd /home/adeel/agentwatch/core/build-fuzz/kernel-build && /usr/bin/clang-18 -target bpf -O2 -g -Wall -Werror -D__TARGET_ARCH_x86 -I/home/adeel/agentwatch/core/build-fuzz/kernel-build -I/home/adeel/agentwatch/kernel -I/home/adeel/agentwatch/core/src/sensor -c /home/adeel/agentwatch/kernel/sensor.bpf.c -o /home/adeel/agentwatch/core/build-fuzz/kernel-build/sensor.bpf.o
 
 kernel-build/vmlinux.h: /sys/kernel/btf/vmlinux
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --blue --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Generating vmlinux.h"
