@@ -28,6 +28,7 @@ if(AGENTWATCH_BUILD_KERNEL)
 endif()
 
 add_library(awcore STATIC
+  src/audit.cpp
   src/cli.cpp
   src/engine.cpp
   src/event.cpp
@@ -52,6 +53,7 @@ target_link_libraries(aw PRIVATE awcore)
 enable_testing()
 add_executable(aw_tests
   tests/main.cpp
+  tests/audit_test.cpp
   tests/engine_test.cpp
   tests/eval_test.cpp
   tests/event_test.cpp

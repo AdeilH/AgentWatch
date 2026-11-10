@@ -1,0 +1,10 @@
+{
+  "band": "HIGH",
+  "counts": {
+    "high": 2,
+    "low": 0,
+    "medium": 0
+  },
+  "points": 20,
+  "session": "abc123"
+}

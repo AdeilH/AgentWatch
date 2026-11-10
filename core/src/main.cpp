@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 
+#include "audit.hpp"
 #include "cli.hpp"
 #include "dsl/parse.hpp"
 #include "engine.hpp"
@@ -11,6 +12,16 @@
 #include "version.h"
 
 namespace {
+
+int run_verify(const aw::Options &opts) {
+    const auto r = aw::verify_audit(opts.input);
+    if (!r.is_ok()) {
+        std::cerr << "verify: FAILED — " << r.error() << "\n";
+        return 1;
+    }
+    std::cout << "verify: OK — " << r.value() << " records\n";
+    return 0;
+}
 
 int run_check(const aw::Options &opts) {
   const auto rs = aw::dsl::load_ruleset(opts.input);
@@ -68,9 +79,10 @@ int main(int argc, char **argv) {
     return run_check(opts.value());
   case aw::Mode::Scan:
     return run_scan(opts.value());
+  case aw::Mode::Verify:
+    return run_verify(opts.value());
   case aw::Mode::Watch:
   case aw::Mode::Kernel:
-  case aw::Mode::Verify:
     std::cerr << "error: mode not built yet\n";
     return 2;
   }

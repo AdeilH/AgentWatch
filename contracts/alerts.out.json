@@ -1,0 +1,22 @@
+[
+  {
+    "detail": "/home/u/.ssh/id_rsa (transcript)",
+    "event_ts": 1740823211,
+    "rule": "SECRETS_FILE_READ",
+    "session": "abc123",
+    "severity": "high",
+    "summary": "reads a secrets file",
+    "tool": "file_read",
+    "why": "credential files must not be read by an agent session (D13: bash readers count too)"
+  },
+  {
+    "detail": "/home/u/.ssh/authorized_keys (kernel)",
+    "event_ts": 1740823302,
+    "rule": "SSH_PERSISTENCE",
+    "session": "k-1",
+    "severity": "high",
+    "summary": "writes to authorized_keys",
+    "tool": "file_edit",
+    "why": "adding an ssh key is the classic persistence move (D13: bash append counts too)"
+  }
+]
