@@ -1,3 +1,6 @@
+.PHONY: build fmt lint test check eval demo demo-kernel
+PATH := $(CURDIR)/.venv/bin:$(PATH)
+
 build:
 	cmake -S core -B core/build --preset release && cmake --build core/build
 fmt:
