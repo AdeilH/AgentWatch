@@ -88,19 +88,24 @@ TEST_CASE("open write flags become file_edit with empty content; reads drop") {
   e = wire_to_event(w, "s", 1, "/home/u");
   CHECK(e->path == "/abs/key.txt"); // absolute untouched
 
-  w.flags = 0; // O_RDONLY (kernel only forwards sensitive-read matches)
+  w.flags = 0; // O_RDONLY + non-sensitive path -> dropped by the watch list (D19)
+  CHECK(!wire_to_event(w, "s", 1, "").has_value());
+  CHECK(!aw::sensor::is_sensitive_path("/etc/ld.so.cache"));
+  CHECK(aw::sensor::is_sensitive_path("/home/u/.ssh/id_rsa"));
+  CHECK(aw::sensor::is_sensitive_path("/home/u/.gnupg/secring.gpg"));
+  CHECK(!aw::sensor::is_sensitive_path("/home/u/project/main.cpp"));
+  w.path = "/abs/.aws/credentials";
   auto e2 = wire_to_event(w, "s", 1, "");
   REQUIRE(e2.has_value());
   CHECK(e2->tool == aw::Tool::FileRead);
-  CHECK(e2->path == "/abs/key.txt");
-}
+  CHECK(e2->path == "/abs/.aws/credentials");
 
-TEST_CASE("version mismatch refuses the record (B4)") {
-  auto w = exec_event({"x"}, "/bin/x");
-  w.version = 99;
-  CHECK(!wire_to_event(w, "s", 1, "").has_value());
-}
+  TEST_CASE("version mismatch refuses the record (B4)") {
+    auto w = exec_event({"x"}, "/bin/x");
+    w.version = 99;
+    CHECK(!wire_to_event(w, "s", 1, "").has_value());
+  }
 
-TEST_CASE("session id is pid-starttime") {
-  CHECK(aw::sensor::make_session(1234, 5678) == "1234-5678");
-}
+  TEST_CASE("session id is pid-starttime") {
+    CHECK(aw::sensor::make_session(1234, 5678) == "1234-5678");
+  }

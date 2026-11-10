@@ -83,6 +83,15 @@ std::string format_endpoint(std::uint32_t family, const std::vector<std::uint8_t
   return host + ":" + std::to_string(port);
 }
 
+bool is_sensitive_path(const std::string &path) {
+  for (const char *suffix : kSensitiveSuffixes) {
+    const std::string s(suffix);
+    if (path.size() >= s.size() && path.compare(path.size() - s.size(), s.size(), s) == 0)
+      return true;
+  }
+  return false;
+}
+
 bool openat_is_write(std::int64_t flags) {
   return (flags & kOAccmode) != 0 || (flags & kOAppend) != 0 || (flags & kOTrunc) != 0;
 }
@@ -113,9 +122,11 @@ std::optional<Event> wire_to_event(const WireEvent &w, const std::string &sessio
     if (openat_is_write(w.flags)) {
       e.tool = Tool::FileEdit;
       e.content = ""; // metadata only (§12.7)
-    } else {
-      e.tool = Tool::FileRead; // only suffix-matched sensitive reads arrive
+      return e;
     }
+    if (!is_sensitive_path(e.path))
+      return std::nullopt; // D19: userspace watch-list filter
+    e.tool = Tool::FileRead;
     return e;
   }
   return std::nullopt;

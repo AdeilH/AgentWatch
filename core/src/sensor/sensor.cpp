@@ -113,6 +113,7 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   auto event = wire_to_event(w, ctx->session, ts, cwd);
   if (!event)
     return 0;
+  << std::endl;
   for (auto &a : ctx->engine->feed(*event))
     ctx->alerts->push_back(std::move(a));
   ctx->seen++;
@@ -263,9 +264,6 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   __u64 lost = 0;
   if (bpf_map_lookup_elem(bpf_map__fd(dropped), &zero, &lost) != 0)
     lost = 0;
-  if (lost > 0)
-    std::cerr << "warn: " << lost << " kernel events lost\n";
-
   const auto score = score_alerts(alerts);
   emit_output(alerts, score, session, opts.json);
   const std::string audit_path =
