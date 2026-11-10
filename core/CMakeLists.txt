@@ -42,10 +42,22 @@ add_library(awcore STATIC
   src/score.cpp
   vendor/sha256.cpp
 )
+
 target_include_directories(awcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR})
 target_include_directories(awcore SYSTEM PUBLIC vendor)
 target_compile_options(awcore PRIVATE
   -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti)
+
+if(AGENTWATCH_BUILD_KERNEL)
+  target_sources(awcore PRIVATE
+    src/sensor/sensor.cpp
+    src/sensor/raw_to_event.cpp
+  )
+  target_link_libraries(awcore PUBLIC PkgConfig::LIBBPF)
+  target_compile_definitions(awcore PUBLIC AW_HAVE_KERNEL=1)
+else()
+  target_sources(awcore PRIVATE src/sensor/kernel_stub.cpp)
+endif()
 
 add_executable(aw src/main.cpp)
 target_link_libraries(aw PRIVATE awcore)
@@ -58,6 +70,7 @@ add_executable(aw_tests
   tests/eval_test.cpp
   tests/event_test.cpp
   tests/parser_test.cpp
+  tests/raw_to_event_test.cpp
   tests/lexer_test.cpp
   tests/parse_test.cpp
   tests/contract_test.cpp
@@ -70,7 +83,7 @@ target_link_libraries(aw_tests PRIVATE awcore)
 add_test(NAME unit COMMAND aw_tests WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 if(AGENTWATCH_BUILD_FUZZ)
-  foreach(TARGET_NAME fuzz_parser fuzz_dsl)
+  foreach(TARGET_NAME fuzz_parser fuzz_dsl fuzz_wire)
     add_executable(${TARGET_NAME} fuzz/${TARGET_NAME}.cpp)
     target_link_libraries(${TARGET_NAME} PRIVATE awcore)
     target_compile_options(${TARGET_NAME} PRIVATE -fsanitize=fuzzer)

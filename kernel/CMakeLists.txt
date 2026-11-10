@@ -15,7 +15,7 @@ set(BPF_OBJ ${CMAKE_CURRENT_BINARY_DIR}/sensor.bpf.o)
 add_custom_command(
   OUTPUT ${BPF_OBJ}
   COMMAND ${CLANG_BPF} -target bpf -O2 -g -Wall -Werror -D__TARGET_ARCH_x86
-          -I${CMAKE_CURRENT_BINARY_DIR} -I${CMAKE_CURRENT_SOURCE_DIR}
+          -I${CMAKE_CURRENT_BINARY_DIR} -I${CMAKE_CURRENT_SOURCE_DIR} -I${CMAKE_SOURCE_DIR}/src/sensor
           -c ${CMAKE_CURRENT_SOURCE_DIR}/sensor.bpf.c -o ${BPF_OBJ}
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/sensor.bpf.c ${VMLINUX_H}
   VERBATIM

@@ -1,0 +1,26 @@
+#pragma once
+/* Wire structs shared by kernel/sensor.bpf.c and the userspace loader (B4).
+ * POD only; bump AW_WIRE_VERSION when a field changes. */
+#if !defined(__VMLINUX_H__)
+#include <linux/types.h>
+#endif
+
+#define AW_WIRE_VERSION 1
+#define AW_ARGV_BYTES 512 /* up to 8 args x 64 bytes, NUL-separated blob */
+#define AW_PATH_LEN 256
+
+enum aw_event_kind { AW_EV_EXEC = 1, AW_EV_CONNECT = 2, AW_EV_OPEN = 3 };
+
+struct aw_wire_event {
+  __u32 version;
+  __u8 kind;
+  __u8 pad0[3];
+  __u32 pid;    /* tgid of the watched process */
+  __s64 flags;  /* openat flags for open events */
+  __u32 family; /* AF_INET / AF_INET6 for connect events */
+  __u16 port;   /* host byte order */
+  __u16 pad1;
+  __u8 dst[16]; /* v4: first 4 bytes; v6: full address */
+  char path[AW_PATH_LEN];
+  char argv[AW_ARGV_BYTES];
+};

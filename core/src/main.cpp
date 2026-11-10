@@ -8,6 +8,7 @@
 #include "parser.hpp"
 #include "report.hpp"
 #include "score.hpp"
+#include "sensor/sensor.hpp"
 
 #include "version.h"
 
@@ -96,8 +97,15 @@ int main(int argc, char **argv) {
     return run_verify(opts.value());
   case aw::Mode::Scan:
     return run_scan(opts.value());
+  case aw::Mode::Kernel: {
+    auto rules = aw::dsl::load_ruleset(opts.value().rules_dir);
+    if (!rules.is_ok()) {
+      std::cerr << "error: " << rules.error() << "\n";
+      return 2;
+    }
+    return aw::sensor::run_kernel(opts.value(), rules.value());
+  }
   case aw::Mode::Watch:
-  case aw::Mode::Kernel:
     std::cerr << "error: mode not built yet\n";
     return 2;
   }
