@@ -10,7 +10,9 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/adeel/agentwatch/core/tests/contract_test.cpp" "CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o.d"
   "/home/adeel/agentwatch/core/tests/event_test.cpp" "CMakeFiles/aw_tests.dir/tests/event_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/event_test.cpp.o.d"
+  "/home/adeel/agentwatch/core/tests/lexer_test.cpp" "CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o.d"
   "/home/adeel/agentwatch/core/tests/main.cpp" "CMakeFiles/aw_tests.dir/tests/main.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/main.cpp.o.d"
+  "/home/adeel/agentwatch/core/tests/parse_test.cpp" "CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o.d"
   "/home/adeel/agentwatch/core/tests/parser_test.cpp" "CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o.d"
   "/home/adeel/agentwatch/core/tests/sha256_test.cpp" "CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o" "gcc" "CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o.d"
   )

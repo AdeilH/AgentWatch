@@ -1,0 +1,1 @@
+/usr/bin/clang++-18 -O3 -DNDEBUG -fsanitize=fuzzer CMakeFiles/fuzz_dsl.dir/fuzz/fuzz_dsl.cpp.o -o fuzz_dsl  libawcore.a 

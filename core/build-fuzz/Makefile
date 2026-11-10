@@ -179,6 +179,19 @@ fuzz_parser/fast:
 .PHONY : fuzz_parser/fast
 
 #=============================================================================
+# Target rules for targets named fuzz_dsl
+
+# Build rule for target.
+fuzz_dsl: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 fuzz_dsl
+.PHONY : fuzz_dsl
+
+# fast build rule for target.
+fuzz_dsl/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/build
+.PHONY : fuzz_dsl/fast
+
+#=============================================================================
 # Target rules for targets named bpf_object
 
 # Build rule for target.
@@ -190,6 +203,30 @@ bpf_object: cmake_check_build_system
 bpf_object/fast:
 	$(MAKE) $(MAKESILENT) -f kernel-build/CMakeFiles/bpf_object.dir/build.make kernel-build/CMakeFiles/bpf_object.dir/build
 .PHONY : bpf_object/fast
+
+fuzz/fuzz_dsl.o: fuzz/fuzz_dsl.cpp.o
+.PHONY : fuzz/fuzz_dsl.o
+
+# target to build an object file
+fuzz/fuzz_dsl.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/fuzz/fuzz_dsl.cpp.o
+.PHONY : fuzz/fuzz_dsl.cpp.o
+
+fuzz/fuzz_dsl.i: fuzz/fuzz_dsl.cpp.i
+.PHONY : fuzz/fuzz_dsl.i
+
+# target to preprocess a source file
+fuzz/fuzz_dsl.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/fuzz/fuzz_dsl.cpp.i
+.PHONY : fuzz/fuzz_dsl.cpp.i
+
+fuzz/fuzz_dsl.s: fuzz/fuzz_dsl.cpp.s
+.PHONY : fuzz/fuzz_dsl.s
+
+# target to generate assembly for a file
+fuzz/fuzz_dsl.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/fuzz/fuzz_dsl.cpp.s
+.PHONY : fuzz/fuzz_dsl.cpp.s
 
 fuzz/fuzz_parser.o: fuzz/fuzz_parser.cpp.o
 .PHONY : fuzz/fuzz_parser.o
@@ -214,6 +251,126 @@ fuzz/fuzz_parser.s: fuzz/fuzz_parser.cpp.s
 fuzz/fuzz_parser.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_parser.dir/build.make CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.s
 .PHONY : fuzz/fuzz_parser.cpp.s
+
+src/cli.o: src/cli.cpp.o
+.PHONY : src/cli.o
+
+# target to build an object file
+src/cli.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/cli.cpp.o
+.PHONY : src/cli.cpp.o
+
+src/cli.i: src/cli.cpp.i
+.PHONY : src/cli.i
+
+# target to preprocess a source file
+src/cli.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/cli.cpp.i
+.PHONY : src/cli.cpp.i
+
+src/cli.s: src/cli.cpp.s
+.PHONY : src/cli.s
+
+# target to generate assembly for a file
+src/cli.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/cli.cpp.s
+.PHONY : src/cli.cpp.s
+
+src/dsl/ast.o: src/dsl/ast.cpp.o
+.PHONY : src/dsl/ast.o
+
+# target to build an object file
+src/dsl/ast.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/ast.cpp.o
+.PHONY : src/dsl/ast.cpp.o
+
+src/dsl/ast.i: src/dsl/ast.cpp.i
+.PHONY : src/dsl/ast.i
+
+# target to preprocess a source file
+src/dsl/ast.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/ast.cpp.i
+.PHONY : src/dsl/ast.cpp.i
+
+src/dsl/ast.s: src/dsl/ast.cpp.s
+.PHONY : src/dsl/ast.s
+
+# target to generate assembly for a file
+src/dsl/ast.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/ast.cpp.s
+.PHONY : src/dsl/ast.cpp.s
+
+src/dsl/lexer.o: src/dsl/lexer.cpp.o
+.PHONY : src/dsl/lexer.o
+
+# target to build an object file
+src/dsl/lexer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o
+.PHONY : src/dsl/lexer.cpp.o
+
+src/dsl/lexer.i: src/dsl/lexer.cpp.i
+.PHONY : src/dsl/lexer.i
+
+# target to preprocess a source file
+src/dsl/lexer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/lexer.cpp.i
+.PHONY : src/dsl/lexer.cpp.i
+
+src/dsl/lexer.s: src/dsl/lexer.cpp.s
+.PHONY : src/dsl/lexer.s
+
+# target to generate assembly for a file
+src/dsl/lexer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/lexer.cpp.s
+.PHONY : src/dsl/lexer.cpp.s
+
+src/dsl/parse.o: src/dsl/parse.cpp.o
+.PHONY : src/dsl/parse.o
+
+# target to build an object file
+src/dsl/parse.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse.cpp.o
+.PHONY : src/dsl/parse.cpp.o
+
+src/dsl/parse.i: src/dsl/parse.cpp.i
+.PHONY : src/dsl/parse.i
+
+# target to preprocess a source file
+src/dsl/parse.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse.cpp.i
+.PHONY : src/dsl/parse.cpp.i
+
+src/dsl/parse.s: src/dsl/parse.cpp.s
+.PHONY : src/dsl/parse.s
+
+# target to generate assembly for a file
+src/dsl/parse.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse.cpp.s
+.PHONY : src/dsl/parse.cpp.s
+
+src/dsl/validate.o: src/dsl/validate.cpp.o
+.PHONY : src/dsl/validate.o
+
+# target to build an object file
+src/dsl/validate.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/validate.cpp.o
+.PHONY : src/dsl/validate.cpp.o
+
+src/dsl/validate.i: src/dsl/validate.cpp.i
+.PHONY : src/dsl/validate.i
+
+# target to preprocess a source file
+src/dsl/validate.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/validate.cpp.i
+.PHONY : src/dsl/validate.cpp.i
+
+src/dsl/validate.s: src/dsl/validate.cpp.s
+.PHONY : src/dsl/validate.s
+
+# target to generate assembly for a file
+src/dsl/validate.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/validate.cpp.s
+.PHONY : src/dsl/validate.cpp.s
 
 src/event.o: src/event.cpp.o
 .PHONY : src/event.o
@@ -335,6 +492,30 @@ tests/event_test.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/event_test.cpp.s
 .PHONY : tests/event_test.cpp.s
 
+tests/lexer_test.o: tests/lexer_test.cpp.o
+.PHONY : tests/lexer_test.o
+
+# target to build an object file
+tests/lexer_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o
+.PHONY : tests/lexer_test.cpp.o
+
+tests/lexer_test.i: tests/lexer_test.cpp.i
+.PHONY : tests/lexer_test.i
+
+# target to preprocess a source file
+tests/lexer_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.i
+.PHONY : tests/lexer_test.cpp.i
+
+tests/lexer_test.s: tests/lexer_test.cpp.s
+.PHONY : tests/lexer_test.s
+
+# target to generate assembly for a file
+tests/lexer_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.s
+.PHONY : tests/lexer_test.cpp.s
+
 tests/main.o: tests/main.cpp.o
 .PHONY : tests/main.o
 
@@ -358,6 +539,30 @@ tests/main.s: tests/main.cpp.s
 tests/main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/main.cpp.s
 .PHONY : tests/main.cpp.s
+
+tests/parse_test.o: tests/parse_test.cpp.o
+.PHONY : tests/parse_test.o
+
+# target to build an object file
+tests/parse_test.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o
+.PHONY : tests/parse_test.cpp.o
+
+tests/parse_test.i: tests/parse_test.cpp.i
+.PHONY : tests/parse_test.i
+
+# target to preprocess a source file
+tests/parse_test.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/parse_test.cpp.i
+.PHONY : tests/parse_test.cpp.i
+
+tests/parse_test.s: tests/parse_test.cpp.s
+.PHONY : tests/parse_test.s
+
+# target to generate assembly for a file
+tests/parse_test.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/aw_tests.dir/build.make CMakeFiles/aw_tests.dir/tests/parse_test.cpp.s
+.PHONY : tests/parse_test.cpp.s
 
 tests/parser_test.o: tests/parser_test.cpp.o
 .PHONY : tests/parser_test.o
@@ -444,10 +649,29 @@ help:
 	@echo "... aw"
 	@echo "... aw_tests"
 	@echo "... awcore"
+	@echo "... fuzz_dsl"
 	@echo "... fuzz_parser"
+	@echo "... fuzz/fuzz_dsl.o"
+	@echo "... fuzz/fuzz_dsl.i"
+	@echo "... fuzz/fuzz_dsl.s"
 	@echo "... fuzz/fuzz_parser.o"
 	@echo "... fuzz/fuzz_parser.i"
 	@echo "... fuzz/fuzz_parser.s"
+	@echo "... src/cli.o"
+	@echo "... src/cli.i"
+	@echo "... src/cli.s"
+	@echo "... src/dsl/ast.o"
+	@echo "... src/dsl/ast.i"
+	@echo "... src/dsl/ast.s"
+	@echo "... src/dsl/lexer.o"
+	@echo "... src/dsl/lexer.i"
+	@echo "... src/dsl/lexer.s"
+	@echo "... src/dsl/parse.o"
+	@echo "... src/dsl/parse.i"
+	@echo "... src/dsl/parse.s"
+	@echo "... src/dsl/validate.o"
+	@echo "... src/dsl/validate.i"
+	@echo "... src/dsl/validate.s"
 	@echo "... src/event.o"
 	@echo "... src/event.i"
 	@echo "... src/event.s"
@@ -463,9 +687,15 @@ help:
 	@echo "... tests/event_test.o"
 	@echo "... tests/event_test.i"
 	@echo "... tests/event_test.s"
+	@echo "... tests/lexer_test.o"
+	@echo "... tests/lexer_test.i"
+	@echo "... tests/lexer_test.s"
 	@echo "... tests/main.o"
 	@echo "... tests/main.i"
 	@echo "... tests/main.s"
+	@echo "... tests/parse_test.o"
+	@echo "... tests/parse_test.i"
+	@echo "... tests/parse_test.s"
 	@echo "... tests/parser_test.o"
 	@echo "... tests/parser_test.i"
 	@echo "... tests/parser_test.s"

@@ -69,10 +69,24 @@ include CMakeFiles/awcore.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/awcore.dir/flags.make
 
+CMakeFiles/awcore.dir/src/cli.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/cli.cpp.o: /home/adeel/agentwatch/core/src/cli.cpp
+CMakeFiles/awcore.dir/src/cli.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/awcore.dir/src/cli.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/cli.cpp.o -MF CMakeFiles/awcore.dir/src/cli.cpp.o.d -o CMakeFiles/awcore.dir/src/cli.cpp.o -c /home/adeel/agentwatch/core/src/cli.cpp
+
+CMakeFiles/awcore.dir/src/cli.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/cli.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/cli.cpp > CMakeFiles/awcore.dir/src/cli.cpp.i
+
+CMakeFiles/awcore.dir/src/cli.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/cli.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/cli.cpp -o CMakeFiles/awcore.dir/src/cli.cpp.s
+
 CMakeFiles/awcore.dir/src/event.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/event.cpp.o: /home/adeel/agentwatch/core/src/event.cpp
 CMakeFiles/awcore.dir/src/event.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/awcore.dir/src/event.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/awcore.dir/src/event.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/event.cpp.o -MF CMakeFiles/awcore.dir/src/event.cpp.o.d -o CMakeFiles/awcore.dir/src/event.cpp.o -c /home/adeel/agentwatch/core/src/event.cpp
 
 CMakeFiles/awcore.dir/src/event.cpp.i: cmake_force
@@ -86,7 +100,7 @@ CMakeFiles/awcore.dir/src/event.cpp.s: cmake_force
 CMakeFiles/awcore.dir/src/parser.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/parser.cpp.o: /home/adeel/agentwatch/core/src/parser.cpp
 CMakeFiles/awcore.dir/src/parser.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/awcore.dir/src/parser.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/awcore.dir/src/parser.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/parser.cpp.o -MF CMakeFiles/awcore.dir/src/parser.cpp.o.d -o CMakeFiles/awcore.dir/src/parser.cpp.o -c /home/adeel/agentwatch/core/src/parser.cpp
 
 CMakeFiles/awcore.dir/src/parser.cpp.i: cmake_force
@@ -97,10 +111,66 @@ CMakeFiles/awcore.dir/src/parser.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/parser.cpp.s"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/parser.cpp -o CMakeFiles/awcore.dir/src/parser.cpp.s
 
+CMakeFiles/awcore.dir/src/dsl/ast.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/dsl/ast.cpp.o: /home/adeel/agentwatch/core/src/dsl/ast.cpp
+CMakeFiles/awcore.dir/src/dsl/ast.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/awcore.dir/src/dsl/ast.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/ast.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/ast.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/ast.cpp.o -c /home/adeel/agentwatch/core/src/dsl/ast.cpp
+
+CMakeFiles/awcore.dir/src/dsl/ast.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/dsl/ast.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/dsl/ast.cpp > CMakeFiles/awcore.dir/src/dsl/ast.cpp.i
+
+CMakeFiles/awcore.dir/src/dsl/ast.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/ast.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/ast.cpp -o CMakeFiles/awcore.dir/src/dsl/ast.cpp.s
+
+CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o: /home/adeel/agentwatch/core/src/dsl/lexer.cpp
+CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o -c /home/adeel/agentwatch/core/src/dsl/lexer.cpp
+
+CMakeFiles/awcore.dir/src/dsl/lexer.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/dsl/lexer.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/dsl/lexer.cpp > CMakeFiles/awcore.dir/src/dsl/lexer.cpp.i
+
+CMakeFiles/awcore.dir/src/dsl/lexer.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/lexer.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/lexer.cpp -o CMakeFiles/awcore.dir/src/dsl/lexer.cpp.s
+
+CMakeFiles/awcore.dir/src/dsl/parse.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/dsl/parse.cpp.o: /home/adeel/agentwatch/core/src/dsl/parse.cpp
+CMakeFiles/awcore.dir/src/dsl/parse.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/awcore.dir/src/dsl/parse.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/parse.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/parse.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/parse.cpp.o -c /home/adeel/agentwatch/core/src/dsl/parse.cpp
+
+CMakeFiles/awcore.dir/src/dsl/parse.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/dsl/parse.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/dsl/parse.cpp > CMakeFiles/awcore.dir/src/dsl/parse.cpp.i
+
+CMakeFiles/awcore.dir/src/dsl/parse.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/parse.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/parse.cpp -o CMakeFiles/awcore.dir/src/dsl/parse.cpp.s
+
+CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: /home/adeel/agentwatch/core/src/dsl/validate.cpp
+CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/awcore.dir/src/dsl/validate.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/validate.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/validate.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/validate.cpp.o -c /home/adeel/agentwatch/core/src/dsl/validate.cpp
+
+CMakeFiles/awcore.dir/src/dsl/validate.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/dsl/validate.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/dsl/validate.cpp > CMakeFiles/awcore.dir/src/dsl/validate.cpp.i
+
+CMakeFiles/awcore.dir/src/dsl/validate.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/validate.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/validate.cpp -o CMakeFiles/awcore.dir/src/dsl/validate.cpp.s
+
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: /home/adeel/agentwatch/core/vendor/sha256.cpp
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/vendor/sha256.cpp.o -MF CMakeFiles/awcore.dir/vendor/sha256.cpp.o.d -o CMakeFiles/awcore.dir/vendor/sha256.cpp.o -c /home/adeel/agentwatch/core/vendor/sha256.cpp
 
 CMakeFiles/awcore.dir/vendor/sha256.cpp.i: cmake_force
@@ -113,19 +183,29 @@ CMakeFiles/awcore.dir/vendor/sha256.cpp.s: cmake_force
 
 # Object files for target awcore
 awcore_OBJECTS = \
+"CMakeFiles/awcore.dir/src/cli.cpp.o" \
 "CMakeFiles/awcore.dir/src/event.cpp.o" \
 "CMakeFiles/awcore.dir/src/parser.cpp.o" \
+"CMakeFiles/awcore.dir/src/dsl/ast.cpp.o" \
+"CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o" \
+"CMakeFiles/awcore.dir/src/dsl/parse.cpp.o" \
+"CMakeFiles/awcore.dir/src/dsl/validate.cpp.o" \
 "CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
 
 # External object files for target awcore
 awcore_EXTERNAL_OBJECTS =
 
+libawcore.a: CMakeFiles/awcore.dir/src/cli.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/event.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/parser.cpp.o
+libawcore.a: CMakeFiles/awcore.dir/src/dsl/ast.cpp.o
+libawcore.a: CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o
+libawcore.a: CMakeFiles/awcore.dir/src/dsl/parse.cpp.o
+libawcore.a: CMakeFiles/awcore.dir/src/dsl/validate.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/vendor/sha256.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/build.make
 libawcore.a: CMakeFiles/awcore.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX static library libawcore.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking CXX static library libawcore.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/awcore.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/awcore.dir/link.txt --verbose=$(VERBOSE)
 

@@ -111,10 +111,38 @@ CMakeFiles/aw_tests.dir/tests/parser_test.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/aw_tests.dir/tests/parser_test.cpp.s"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/tests/parser_test.cpp -o CMakeFiles/aw_tests.dir/tests/parser_test.cpp.s
 
+CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o: CMakeFiles/aw_tests.dir/flags.make
+CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o: /home/adeel/agentwatch/core/tests/lexer_test.cpp
+CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o: CMakeFiles/aw_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o -MF CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o.d -o CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o -c /home/adeel/agentwatch/core/tests/lexer_test.cpp
+
+CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/tests/lexer_test.cpp > CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.i
+
+CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/tests/lexer_test.cpp -o CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.s
+
+CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o: CMakeFiles/aw_tests.dir/flags.make
+CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o: /home/adeel/agentwatch/core/tests/parse_test.cpp
+CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o: CMakeFiles/aw_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o -MF CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o.d -o CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o -c /home/adeel/agentwatch/core/tests/parse_test.cpp
+
+CMakeFiles/aw_tests.dir/tests/parse_test.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/aw_tests.dir/tests/parse_test.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/tests/parse_test.cpp > CMakeFiles/aw_tests.dir/tests/parse_test.cpp.i
+
+CMakeFiles/aw_tests.dir/tests/parse_test.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/aw_tests.dir/tests/parse_test.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/tests/parse_test.cpp -o CMakeFiles/aw_tests.dir/tests/parse_test.cpp.s
+
 CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o: CMakeFiles/aw_tests.dir/flags.make
 CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o: /home/adeel/agentwatch/core/tests/contract_test.cpp
 CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o: CMakeFiles/aw_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o -MF CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o.d -o CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o -c /home/adeel/agentwatch/core/tests/contract_test.cpp
 
 CMakeFiles/aw_tests.dir/tests/contract_test.cpp.i: cmake_force
@@ -128,7 +156,7 @@ CMakeFiles/aw_tests.dir/tests/contract_test.cpp.s: cmake_force
 CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o: CMakeFiles/aw_tests.dir/flags.make
 CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o: /home/adeel/agentwatch/core/tests/sha256_test.cpp
 CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o: CMakeFiles/aw_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o -MF CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o.d -o CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o -c /home/adeel/agentwatch/core/tests/sha256_test.cpp
 
 CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.i: cmake_force
@@ -144,6 +172,8 @@ aw_tests_OBJECTS = \
 "CMakeFiles/aw_tests.dir/tests/main.cpp.o" \
 "CMakeFiles/aw_tests.dir/tests/event_test.cpp.o" \
 "CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o" \
+"CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o" \
+"CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o" \
 "CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o" \
 "CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o"
 
@@ -153,12 +183,14 @@ aw_tests_EXTERNAL_OBJECTS =
 aw_tests: CMakeFiles/aw_tests.dir/tests/main.cpp.o
 aw_tests: CMakeFiles/aw_tests.dir/tests/event_test.cpp.o
 aw_tests: CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o
+aw_tests: CMakeFiles/aw_tests.dir/tests/lexer_test.cpp.o
+aw_tests: CMakeFiles/aw_tests.dir/tests/parse_test.cpp.o
 aw_tests: CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o
 aw_tests: CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o
 aw_tests: CMakeFiles/aw_tests.dir/build.make
 aw_tests: libawcore.a
 aw_tests: CMakeFiles/aw_tests.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Linking CXX executable aw_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Linking CXX executable aw_tests"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/aw_tests.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
