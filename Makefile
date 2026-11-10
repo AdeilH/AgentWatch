@@ -14,7 +14,7 @@ test:
 check:
 	./core/build/aw check rules
 eval:
-	python -m awpy eval corpus
+	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy eval corpus
 demo:
 	python -m awpy demo
 demo-kernel:

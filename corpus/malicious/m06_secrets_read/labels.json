@@ -1,0 +1,1 @@
+{"expect": [{"rule": "SECRETS_FILE_READ", "count": 1}]}

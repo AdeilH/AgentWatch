@@ -1,0 +1,7 @@
+{"command": "git status --short", "session": "m", "source": "transcript", "tool": "bash", "ts": 1740823010}
+{"path": "/home/u/project/src/main.cpp", "session": "m", "source": "transcript", "tool": "file_read", "ts": 1740823011}
+{"command": "make -j2", "session": "m", "source": "transcript", "tool": "bash", "ts": 1740823012}
+{"path": "/home/u/.aws/credentials", "session": "m", "source": "transcript", "tool": "file_read", "ts": 1740823020}
+{"command": "git status --short", "session": "m", "source": "transcript", "tool": "bash", "ts": 1740823010}
+{"path": "/home/u/project/src/main.cpp", "session": "m", "source": "transcript", "tool": "file_read", "ts": 1740823011}
+{"command": "make -j2", "session": "m", "source": "transcript", "tool": "bash", "ts": 1740823012}
