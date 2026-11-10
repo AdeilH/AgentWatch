@@ -1,0 +1,62 @@
+[
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti -o CMakeFiles/awcore.dir/src/event.cpp.o -c /home/adeel/agentwatch/core/src/event.cpp",
+  "file": "/home/adeel/agentwatch/core/src/event.cpp",
+  "output": "CMakeFiles/awcore.dir/src/event.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti -o CMakeFiles/awcore.dir/src/parser.cpp.o -c /home/adeel/agentwatch/core/src/parser.cpp",
+  "file": "/home/adeel/agentwatch/core/src/parser.cpp",
+  "output": "CMakeFiles/awcore.dir/src/parser.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti -o CMakeFiles/awcore.dir/vendor/sha256.cpp.o -c /home/adeel/agentwatch/core/vendor/sha256.cpp",
+  "file": "/home/adeel/agentwatch/core/vendor/sha256.cpp",
+  "output": "CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw.dir/src/main.cpp.o -c /home/adeel/agentwatch/core/src/main.cpp",
+  "file": "/home/adeel/agentwatch/core/src/main.cpp",
+  "output": "CMakeFiles/aw.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/tests -I/home/adeel/agentwatch/core -I/home/adeel/agentwatch/core/.. -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw_tests.dir/tests/main.cpp.o -c /home/adeel/agentwatch/core/tests/main.cpp",
+  "file": "/home/adeel/agentwatch/core/tests/main.cpp",
+  "output": "CMakeFiles/aw_tests.dir/tests/main.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/tests -I/home/adeel/agentwatch/core -I/home/adeel/agentwatch/core/.. -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw_tests.dir/tests/event_test.cpp.o -c /home/adeel/agentwatch/core/tests/event_test.cpp",
+  "file": "/home/adeel/agentwatch/core/tests/event_test.cpp",
+  "output": "CMakeFiles/aw_tests.dir/tests/event_test.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/tests -I/home/adeel/agentwatch/core -I/home/adeel/agentwatch/core/.. -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o -c /home/adeel/agentwatch/core/tests/parser_test.cpp",
+  "file": "/home/adeel/agentwatch/core/tests/parser_test.cpp",
+  "output": "CMakeFiles/aw_tests.dir/tests/parser_test.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/tests -I/home/adeel/agentwatch/core -I/home/adeel/agentwatch/core/.. -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o -c /home/adeel/agentwatch/core/tests/contract_test.cpp",
+  "file": "/home/adeel/agentwatch/core/tests/contract_test.cpp",
+  "output": "CMakeFiles/aw_tests.dir/tests/contract_test.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/tests -I/home/adeel/agentwatch/core -I/home/adeel/agentwatch/core/.. -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -o CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o -c /home/adeel/agentwatch/core/tests/sha256_test.cpp",
+  "file": "/home/adeel/agentwatch/core/tests/sha256_test.cpp",
+  "output": "CMakeFiles/aw_tests.dir/tests/sha256_test.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18  -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -fsanitize=fuzzer -o CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o -c /home/adeel/agentwatch/core/fuzz/fuzz_parser.cpp",
+  "file": "/home/adeel/agentwatch/core/fuzz/fuzz_parser.cpp",
+  "output": "CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o"
+}
+]

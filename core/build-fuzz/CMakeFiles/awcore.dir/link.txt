@@ -1,0 +1,2 @@
+/usr/bin/llvm-ar-18 qc libawcore.a CMakeFiles/awcore.dir/src/event.cpp.o CMakeFiles/awcore.dir/src/parser.cpp.o CMakeFiles/awcore.dir/vendor/sha256.cpp.o
+/usr/bin/llvm-ranlib-18 libawcore.a

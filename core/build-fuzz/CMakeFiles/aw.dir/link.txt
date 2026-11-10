@@ -1,0 +1,1 @@
+/usr/bin/clang++-18 -O3 -DNDEBUG CMakeFiles/aw.dir/src/main.cpp.o -o aw  libawcore.a 

@@ -1,0 +1,11 @@
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/awcore.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/aw.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/aw_tests.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/fuzz_parser.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/test.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/edit_cache.dir
+/home/adeel/agentwatch/core/build-fuzz/CMakeFiles/rebuild_cache.dir
+/home/adeel/agentwatch/core/build-fuzz/kernel-build/CMakeFiles/bpf_object.dir
+/home/adeel/agentwatch/core/build-fuzz/kernel-build/CMakeFiles/test.dir
+/home/adeel/agentwatch/core/build-fuzz/kernel-build/CMakeFiles/edit_cache.dir
+/home/adeel/agentwatch/core/build-fuzz/kernel-build/CMakeFiles/rebuild_cache.dir

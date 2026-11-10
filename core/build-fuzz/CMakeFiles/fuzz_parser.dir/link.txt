@@ -1,0 +1,1 @@
+/usr/bin/clang++-18 -O3 -DNDEBUG -fsanitize=fuzzer CMakeFiles/fuzz_parser.dir/fuzz/fuzz_parser.cpp.o -o fuzz_parser  libawcore.a 

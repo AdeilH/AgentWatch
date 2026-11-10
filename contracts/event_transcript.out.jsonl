@@ -1,0 +1,8 @@
+{"command":"ls -la","session":"abc123","source":"transcript","tool":"bash","ts":1740823204}
+{"path":"/home/u/project/src/main.cpp","session":"abc123","source":"transcript","tool":"file_read","ts":1740823205}
+{"content":"y","path":"/home/u/project/src/main.cpp","session":"abc123","source":"transcript","tool":"file_edit","ts":1740823206}
+{"content":"# notes","path":"/tmp/notes.md","session":"abc123","source":"transcript","tool":"file_edit","ts":1740823207}
+{"body_size":0,"method":"GET","session":"abc123","source":"transcript","tool":"network","ts":1740823208,"url":"https://api.github.com/repos/foo/bar"}
+{"command":"git status --short","session":"abc123","source":"transcript","tool":"bash","ts":1740823210}
+{"command":"pytest -q","session":"abc123","source":"transcript","tool":"bash","ts":1740823210}
+{"path":"/home/u/.ssh/id_rsa","session":"abc123","source":"transcript","tool":"file_read","ts":1740823211}

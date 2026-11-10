@@ -9,6 +9,12 @@
         "CMAKE_C_COMPILER": "clang-18",
         "CMAKE_CXX_COMPILER": "clang++-18"
       }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build-fuzz",
+      "cacheVariables": { "AGENTWATCH_BUILD_FUZZ": "ON" }
     }
   ]
 }
