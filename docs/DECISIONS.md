@@ -67,3 +67,16 @@ code, resolved pragmatically and listed here — never silently):
 - **D12 `Result` grew a mutable `value()` overload** so move-only AST
   values (the `Not` node owns a `unique_ptr<Expr>`) can be moved out of
   Results; the const overload is what call sites use by default.
+- **D14 Sequence re-prime on fire**: when a `then` event fires, the same
+  event is immediately re-checked as a `when` hit (spec is silent on this
+  overlap); deterministic and matches "a new when hit while primed
+  re-primes".
+- **D15 PASTE_SERVICE_EGRESS matches upload-shaped usage only** (`-d/-T/
+  --data`/POST), because the spec's own FP philosophy makes fetching an
+  existing paste (plain GET) a non-event. WEBHOOK_EXFIL/SECRETS_FILE_READ/
+  SSH_PERSISTENCE gained bash-command arms (D13) so the §7 must-fire
+  vectors — which are shell command strings — fire through the real
+  evaluator.
+- **D16 `Engine` takes an injectable `home`** (defaults to `$HOME`) so unit
+  tests run deterministically against a sandbox home; kernel mode uses the
+  process HOME, which `make demo-kernel` points at the sandbox (D5).

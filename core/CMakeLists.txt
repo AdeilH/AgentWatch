@@ -29,12 +29,16 @@ endif()
 
 add_library(awcore STATIC
   src/cli.cpp
+  src/engine.cpp
   src/event.cpp
   src/parser.cpp
   src/dsl/ast.cpp
+  src/dsl/eval.cpp
   src/dsl/lexer.cpp
   src/dsl/parse.cpp
   src/dsl/validate.cpp
+  src/report.cpp
+  src/score.cpp
   vendor/sha256.cpp
 )
 target_include_directories(awcore PUBLIC src ${CMAKE_CURRENT_BINARY_DIR})
@@ -48,11 +52,15 @@ target_link_libraries(aw PRIVATE awcore)
 enable_testing()
 add_executable(aw_tests
   tests/main.cpp
+  tests/engine_test.cpp
+  tests/eval_test.cpp
   tests/event_test.cpp
   tests/parser_test.cpp
   tests/lexer_test.cpp
   tests/parse_test.cpp
   tests/contract_test.cpp
+  tests/rules_test.cpp
+  tests/score_test.cpp
   tests/sha256_test.cpp
 )
 target_include_directories(aw_tests PRIVATE tests ${CMAKE_SOURCE_DIR} ..)
