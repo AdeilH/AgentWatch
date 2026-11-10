@@ -12,9 +12,9 @@ def test_parse_scan_json_matches_contract(repo) -> None:
     score = json.loads((repo / "contracts" / "score.out.json").read_text())
     text = json.dumps({"alerts": data, "score": score})
     out = parse_scan_json(text)
-    assert len(out.alerts) == 2
+    assert len(out.alerts) == 3
     assert out.score.band == "HIGH"
-    assert out.score.points == 20
+    assert out.score.points == 30
 
 
 def test_run_core_scan_alerts_found_is_not_an_error(tmp_path, aw_bin) -> None:
