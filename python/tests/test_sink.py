@@ -4,9 +4,11 @@ round trip against a recording server (no network beyond 127.0.0.1)."""
 from __future__ import annotations
 
 import http.server
+import io
 import json
 import threading
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import unquote_plus
 
 import pytest
@@ -248,19 +250,62 @@ def test_sinks_send_authorization_header_when_configured(http_server) -> None:
 
 
 class StubSink:
-    def __init__(self) -> None:
+    def __init__(self, fail_start: Exception | None = None, fail_send: Exception | None = None):
         self.batches: list[list[dict]] = []
         self.started = False
         self.stopped = False
+        self.fail_start = fail_start
+        self.fail_send = fail_send
 
     def start(self) -> None:
+        if self.fail_start:
+            raise self.fail_start
         self.started = True
 
     def send(self, records: list[dict]) -> None:
+        if self.fail_send:
+            raise self.fail_send
         self.batches.append(records)
 
     def stop(self) -> None:
         self.stopped = True
+
+
+def http_error(code: int) -> Exception:
+    return HTTPError("http://x", code, "err", {}, io.BytesIO(b""))
+
+
+def test_sink_start_auth_failure_disables_sink_but_ships_to_healthy_ones(tmp_path: Path) -> None:
+    """D36: a 403 on start() drops that sink with a hint; the run continues (no crash)."""
+    telemetry = tmp_path / "t.jsonl"
+    telemetry.write_text(json.dumps(event_record()) + "\n")
+    dead = StubSink(fail_start=http_error(403))
+    good = StubSink()
+    rc = Shipper(ShipConfig(telemetry=telemetry, follow=False), [dead, good]).run()
+    assert rc == 0
+    assert not dead.started
+    shipped = [rec for batch in good.batches for rec in batch]
+    assert shipped[0]["kind"] == "event"
+
+
+def test_all_sinks_failing_start_returns_error(tmp_path: Path) -> None:
+    telemetry = tmp_path / "absent.jsonl"
+    dead1 = StubSink(fail_start=http_error(401))
+    dead2 = StubSink(fail_start=http_error(403))
+    rc = Shipper(ShipConfig(telemetry=telemetry, follow=False), [dead1, dead2]).run()
+    assert rc == 2
+
+
+def test_send_auth_failure_drops_batch_without_retries(tmp_path: Path) -> None:
+    """401/403 mid-run are deterministic: drop immediately, keep the run alive."""
+    telemetry = tmp_path / "t.jsonl"
+    telemetry.write_text(json.dumps(event_record()) + "\n")
+    good = StubSink()
+    flaky = StubSink(fail_send=http_error(403))
+    rc = Shipper(ShipConfig(telemetry=telemetry, follow=False), [flaky, good]).run()
+    assert rc == 0
+    assert flaky.batches == []
+    assert len(good.batches) == 1
 
 
 def test_shipper_one_shot_ships_events_and_skips_junk(tmp_path: Path) -> None:

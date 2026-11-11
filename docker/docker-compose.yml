@@ -52,6 +52,11 @@ services:
   clickhouse:
     image: clickhouse/clickhouse-server:24.8
     container_name: agentwatch-clickhouse
+    environment:
+      # Without it the entrypoint locks user `default` to container-localhost,
+      # which docker-proxy NAT breaks ("Authentication failed" from the host).
+      # Dev-only value; AGENTWATCH_CH_PASSWORD must match it. Override freely.
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-agentwatch-dev}
     ulimits:
       nofile:
         soft: 262144

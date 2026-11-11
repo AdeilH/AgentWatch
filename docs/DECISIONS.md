@@ -260,3 +260,18 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   to 1970 in ES; `TelemetryWriter::alert` now emits `ts` and the sinks
   fall back to `event_ts` for old files), and the chain fields ride along
   as `audit_seq` / `audit_prev` / `audit_hash` for provenance.
+- **D36 ClickHouse needs an explicit dev password; a dead sink never kills
+  the ship.** Two live findings from the user's first real backfill. (1) The
+  official clickhouse image with no CLICKHOUSE_USER/PASSWORD writes a
+  users.d/default-user.xml that restricts `default` to container-localhost —
+  and connections through docker-proxy arrive from the bridge gateway, not
+  localhost, so every host request failed 516 "Authentication failed" even
+  with no password set. The compose stack now sets
+  `CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-agentwatch-dev}` (dev-only,
+  overridable) and the shipper authenticates with
+  AGENTWATCH_CH_PASSWORD. (2) A sink whose start() throws used to crash the
+  whole run with a raw traceback — killing healthy sinks with it. start()
+  now follows the D32 degradation rule: retry transient errors, disable the
+  sink on auth errors (401/403 are deterministic, never retried) or after
+  retries exhausted, keep shipping to the healthy rest; only if every sink
+  dies does the run exit non-zero (2).

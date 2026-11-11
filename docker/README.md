@@ -55,7 +55,14 @@ auto-detected per line — backfill past sessions with the same command (D35).
 | `AGENTWATCH_ES_USER` / `AGENTWATCH_ES_PASSWORD` | Elasticsearch | — | basic auth (unset = anonymous, dev default) |
 | `AGENTWATCH_CH_URL` | ClickHouse | — | e.g. `http://localhost:8123` |
 | `AGENTWATCH_CH_DB` | ClickHouse | `agentwatch` | database (table: `events`) |
-| `AGENTWATCH_CH_USER` / `AGENTWATCH_CH_PASSWORD` | ClickHouse | `default` / — | basic auth (the official image requires a password unless configured anonymous) |
+| `AGENTWATCH_CH_USER` / `AGENTWATCH_CH_PASSWORD` | ClickHouse | `default` / — | basic auth — must match `CLICKHOUSE_PASSWORD` of the container |
+
+The compose stack sets `CLICKHOUSE_PASSWORD=agentwatch-dev` (overridable via
+the `CLICKHOUSE_PASSWORD` env var) because the official image otherwise locks
+user `default` to container-localhost — and connections through docker-proxy
+arrive from the bridge gateway, not localhost, so the shipper gets 516
+"Authentication failed" with no password set. Export
+`AGENTWATCH_CH_PASSWORD=agentwatch-dev` (or your override) to match.
 
 Credentials are read from the environment only — never CLI flags, which leak
 through `/proc/<pid>/cmdline` (D34). If your stack was started with

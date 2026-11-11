@@ -137,6 +137,17 @@ def basic_auth(credentials: tuple[str, str] | None) -> dict[str, str]:
     return {"Authorization": f"Basic {token}"}
 
 
+def is_auth_error(exc: Exception) -> bool:
+    """401/403 are deterministic — never worth retrying (D36)."""
+    return isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403)
+
+
+AUTH_HINT = (
+    "credentials rejected — export AGENTWATCH_CH_PASSWORD (and AGENTWATCH_CH_USER if not "
+    "'default') / AGENTWATCH_ES_USER + AGENTWATCH_ES_PASSWORD to match the stack"
+)
+
+
 class Sink(Protocol):
     """A telemetry destination. start() once, send() per batch, stop() at exit."""
 
@@ -299,8 +310,10 @@ class Shipper:
     batch: list[dict] = field(default_factory=list)
 
     def run(self) -> int:
-        for sink in self.sinks:
-            sink.start()
+        self.sinks = [sink for sink in self.sinks if self._start(sink)]
+        if not self.sinks:
+            print("ship: every sink failed to start — nothing shipped", file=self.out)
+            return 2
         try:
             self._tail()
         except KeyboardInterrupt:
@@ -315,6 +328,23 @@ class Shipper:
             file=self.out,
         )
         return 0
+
+    def _start(self, sink: Sink) -> bool:
+        """Start one sink; a failure disables it instead of killing the run (D32)."""
+        name = type(sink).__name__
+        for delay in RETRY_DELAYS:
+            try:
+                sink.start()
+                return True
+            except (urllib.error.URLError, OSError) as exc:
+                if is_auth_error(exc):
+                    print(f"ship: {name} {exc} — {AUTH_HINT}; sink disabled for this run",
+                          file=self.out)
+                    return False
+                print(f"ship: {name} not ready ({exc}); retrying in {delay}s", file=self.out)
+                time.sleep(delay)
+        print(f"ship: {name} unreachable — disabled for this run", file=self.out)
+        return False
 
     def _await_file(self) -> bool:
         """Wait for the telemetry file; False = give up (missing in one-shot mode)."""
@@ -383,6 +413,10 @@ class Shipper:
                 sink.send(records)
                 return
             except (urllib.error.URLError, OSError) as exc:  # HTTPError subclasses URLError
+                if is_auth_error(exc):
+                    print(f"ship: {name} {exc} — {AUTH_HINT}; dropped {len(records)} records",
+                          file=self.out)
+                    return
                 print(f"ship: {name} failed ({exc}); retrying in {delay}s", file=self.out)
                 time.sleep(delay)
         print(f"ship: {name} unreachable — dropped {len(records)} records", file=self.out)
