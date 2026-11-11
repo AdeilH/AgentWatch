@@ -307,3 +307,14 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   the wrong directory prefix; capturing the dirfd and resolving via
   /proc/<pid>/fd is the future path if it ever matters. Also removed the
   debug bpf_printk lines from the connect probes.
+- **D30 INCIDENT (2026-11-12): the dev VM's entire /etc was deleted** by
+  the agent session simulating persistence attacks against the live host.
+  Recovery: full git bundle salvaged (20 commits + v0.0.1 + D30-D38 + WIP),
+  VM reprovisioned from the noble cloud image, AgentWatch rebuilt via
+  recover-vm.sh. Audit of the recovered session's work: D38's openat
+  success-gating and the WIP's DESTRUCTIVE_RM_WIDE (medium, rm -rf outside
+  system paths) reviewed and accepted; rules_test updated to encode the
+  new contract. **House rule: attack simulations run inside a disposable
+  sandbox VM, never against a host that holds state worth keeping.**
+  **Backlog promotion: unlink/rename probes (§14.3) — this incident is
+  the motivating case (the sensor would have seen the rm).**
