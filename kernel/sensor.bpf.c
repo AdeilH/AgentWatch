@@ -41,6 +41,24 @@ struct {
     __type(value, __u64);
 } dropped SEC(".maps");
 
+/* D38: openat is gated on its RETURN VALUE — a failed lookup (ENOENT) is not
+ * a read. sys_enter_openat can't see the return code, so the enter probe
+ * stages the pathname/flags here (keyed by tid) and sys_exit_openat submits
+ * the wire record only on success. LRU: a task dying between enter/exit
+ * self-cleans. Connect stays entry-only on purpose: a refused connect is
+ * still an exfiltration attempt worth alerting on. */
+struct aw_openat_stage {
+    __s64 flags;
+    char path[AW_PATH_LEN];
+};
+
+struct {
+    __uint(type, BPF_MAP_TYPE_LRU_HASH);
+    __uint(max_entries, 8192);
+    __type(key, __u32); /* tid */
+    __type(value, struct aw_openat_stage);
+} openat_stage SEC(".maps");
+
 static __always_inline int is_agent(__u32 tgid) {
     return bpf_map_lookup_elem(&agent_pids, &tgid) != 0;
 }
@@ -113,26 +131,46 @@ int on_exit(void *ctx) {  /* fields unused: attribution uses current task */
 
 SEC("tp/syscalls/sys_enter_openat")
 int on_openat(struct trace_event_raw_sys_enter *ctx) {
-    __u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    __u64 id = bpf_get_current_pid_tgid();
+    __u32 tgid = (__u32)(id >> 32);
     if (!is_agent(tgid))
         return 0;
 
-    struct aw_wire_event *e = reserve(AW_EV_OPEN);
-    if (!e)
+    __u32 tid = (__u32)id;
+    struct aw_openat_stage stage = {};
+    stage.flags = (__s64)ctx->args[2]; /* userspace: write flags -> file_edit, else sensitive filter */
+    bpf_probe_read_user_str(stage.path, AW_PATH_LEN, (const char *)ctx->args[1]);
+    bpf_map_update_elem(&openat_stage, &tid, &stage, BPF_ANY);
+    return 0;
+}
+
+SEC("tp/syscalls/sys_exit_openat")
+int on_openat_exit(struct trace_event_raw_sys_exit *ctx) {
+    __u64 id = bpf_get_current_pid_tgid();
+    __u32 tgid = (__u32)(id >> 32);
+    if (!is_agent(tgid))
         return 0;
-    e->flags = (__s64)ctx->args[2]; /* userspace: write flags -> file_edit, else sensitive filter */
-    bpf_probe_read_user_str(e->path, AW_PATH_LEN, (const char *)ctx->args[1]);
-    bpf_ringbuf_submit(e, 0);
+    __u32 tid = (__u32)id;
+    struct aw_openat_stage *stage = bpf_map_lookup_elem(&openat_stage, &tid);
+    if (!stage)
+        return 0;
+    if (ctx->ret >= 0) { /* failed lookups are attempts, not reads (D38) */
+        struct aw_wire_event *e = reserve(AW_EV_OPEN);
+        if (e) {
+            e->flags = stage->flags;
+            __builtin_memcpy(e->path, stage->path, AW_PATH_LEN);
+            bpf_ringbuf_submit(e, 0);
+        }
+    }
+    bpf_map_delete_elem(&openat_stage, &tid);
     return 0;
 }
 
 SEC("kprobe/tcp_v4_connect")
 int BPF_KPROBE(on_connect4, struct sock *sk, struct sockaddr *uaddr, int addr_len) {
     __u32 tgid = bpf_get_current_pid_tgid() >> 32;
-    bpf_printk("c4 enter tgid=%u", tgid);
     if (!is_agent(tgid))
         return 0;
-    bpf_printk("c4 agent ok");
     struct sockaddr_in sin = {};
     if (bpf_probe_read_kernel(&sin, sizeof(sin), uaddr) != 0)
         return 0;

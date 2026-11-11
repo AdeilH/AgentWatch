@@ -288,3 +288,22 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   promised them. Also: `env.get(key, default)` shadows defaults for
   set-but-empty vars, so build_sinks uses `or`-chains — the env file
   legitimately exports empty strings for unset options.
+- **D38 openat is gated on the syscall RETURN — failed lookups are not
+  reads.** A watched-agent drill produced a high SECRETS_FILE_READ on
+  `/home/adeel/zcode_tester/credentials`, and the monitored agent proved
+  the file never existed: the reader was bfs (the harness's enumeration
+  binary) making speculative openat probes whose relative names
+  (`credentials`, `keyrings` — bare watch-list suffixes, D21-style) D7's
+  cwd-join resolved against the workspace root. Our `sys_enter_openat`
+  probe is structurally blind to the return code, so every failed lookup
+  became a `file_read` event — reproduced pre-fix with a `cat` of a
+  nonexistent `credentials` (same high alert) and fixed with a
+  `sys_exit_openat` gate: enter stages {flags, path} in an LRU hash keyed
+  by tid, exit submits to the ringbuf only when `ret >= 0`. True
+  positives verified to still fire (create + real read). Connect stays
+  entry-only on purpose — a refused connect is still exfiltration intent.
+  Known remaining gap: dirfd-relative opens resolve against current cwd
+  (D7), so a successful openat(parent_fd, name) can still be joined to
+  the wrong directory prefix; capturing the dirfd and resolving via
+  /proc/<pid>/fd is the future path if it ever matters. Also removed the
+  debug bpf_printk lines from the connect probes.
