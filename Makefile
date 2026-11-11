@@ -1,24 +1,57 @@
-.PHONY: build fmt lint test check eval demo demo-kernel
+# AgentWatch — build and workflow entry points.
+#
+# All heavy lifting lives in core/CMakeLists.txt (C++ + BPF) and
+# python/pyproject.toml (tooling); these targets are thin wrappers so the
+# same commands work from a fresh clone. Default entry points:
+#   make build   — configure + compile everything (run first)
+#   make test    — the two test suites
+#   make check   — validate the shipped ruleset
+#   make demo    — the end-to-end story (see demo/DEMO.md)
+
+.PHONY: build fmt lint test check eval demo demo-kernel e2e-kernel
+
+# awpy resolves its imports relative to the repo, and pytest/ruff live in
+# the project venv — put both on PATH for every Python target below.
 PATH := $(CURDIR)/.venv/bin:$(PATH)
 
+# Configure with the release preset (clang-18) and build the core binary
+# plus, when libbpf is present, kernel/sensor.bpf.o.
 build:
 	cmake -S core -B core/build --preset release && cmake --build core/build
+
+# Format gate (CI parity): fails if any source file is not clang-formatted.
 fmt:
 	cd core && find src tests -name '*.?pp' -exec clang-format-18 --dry-run -Werror {} +
+
+# Lint: clang-tidy best-effort (|| true — advisory only) + strict ruff.
 lint:
 	cmake --build core/build --target tidy || true
 	ruff check python
+
+# Run both suites: C++ unit/contract tests via ctest, Python via pytest.
 test:
 	ctest --test-dir core/build --output-on-failure
 	pytest python -q
+
+# nginx -t style ruleset validation: parse + validate every rules/*.aw file.
 check:
 	./core/build/aw check rules
+
+# Labeled-corpus evaluation: per-rule precision/recall + the quality gate
+# (zero high-severity false positives on the benign corpus). Exit 1 on gate failure.
 eval:
 	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy eval corpus
+
+# Terminal red-team demo (any OS): scan, verify audit chain, live-rule beat.
 demo:
 	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy demo
+
+# Kernel demo (Linux, root): catch the fake agent from pure syscall truth.
+# HOME is pointed at demo/kernel/fakehome so nothing real is touched (D5).
 demo-kernel:
 	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh
 
+# Root-gated e2e assertion (§12.9): runs demo/kernel/e2e.sh only when
+# AGENTWATCH_KERNEL_E2E=1; otherwise prints "skipped: no CAP_BPF" and exits 0.
 e2e-kernel:
 	@if [ "$$AGENTWATCH_KERNEL_E2E" = "1" ]; then bash demo/kernel/e2e.sh; else echo "skipped: no CAP_BPF (set AGENTWATCH_KERNEL_E2E=1)"; fi
