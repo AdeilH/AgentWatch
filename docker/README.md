@@ -42,7 +42,9 @@ AGENTWATCH_ES_URL=http://localhost:9200 AGENTWATCH_CH_URL=http://localhost:8123 
 The shipper installs the `agentwatch` index template itself (`aw-*`, typed
 fields for `agent`, `proc`, `pid`, `rule`, `severity`, `command`...), and on
 first send creates the `agentwatch.events` ClickHouse table. Both steps are
-idempotent, so re-running is safe.
+idempotent, so re-running is safe. Hash-chained audit files
+(`*.audit.jsonl`, including `aw scan` output) are accepted too and
+auto-detected per line — backfill past sessions with the same command (D35).
 
 ## Environment variables
 

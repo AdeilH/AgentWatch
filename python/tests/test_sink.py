@@ -16,6 +16,7 @@ from awpy.sink import (
     ElasticsearchSink,
     ShipConfig,
     Shipper,
+    audit_line_to_record,
     basic_auth,
     build_sinks,
     ch_row,
@@ -78,6 +79,72 @@ def test_to_es_doc_adds_kibana_time_field() -> None:
     doc = to_es_doc(event_record())
     assert doc["@timestamp"] == "2025-03-01T10:01:40Z"  # 1740823300 (matches C++ contract)
     assert doc["pid"] == 4242
+
+
+def test_to_es_doc_falls_back_to_event_ts_for_alerts() -> None:
+    alert = {
+        **event_record(),
+        "kind": "alert",
+        "rule": "X",
+        "event_ts": 1740823300,  # telemetry alerts carry event_ts, not ts
+    }
+    del alert["ts"]
+    assert to_es_doc(alert)["@timestamp"] == "2025-03-01T10:01:40Z"
+    assert ch_row(alert)["ts"] == "2025-03-01 10:01:40"
+
+
+def test_audit_lines_ship_as_alert_records() -> None:
+    """D35: hash-chained audit records become kind=alert docs, ts from event_ts."""
+    audit_line = json.dumps(
+        {
+            "seq": 2,
+            "prev": "a" * 64,
+            "hash": "b" * 64,
+            "alert": {
+                "rule": "ENV_DUMP_EGRESS",
+                "severity": "high",
+                "tool": "exec",
+                "summary": "environment dumped then sent",
+                "why": "why",
+                "event_ts": 1740823301,
+                "session": "78814-471338",
+                "detail": "curl (kernel)",
+                "pid": 78816,
+                "proc": "curl",
+                "agent": "demo-agent",
+            },
+        }
+    )
+    record = parse_line(audit_line)
+    assert record is not None
+    assert record["kind"] == "alert"
+    assert record["ts"] == 1740823301  # normalized from event_ts
+    assert record["audit_seq"] == 2
+    assert record["audit_hash"] == "b" * 64
+    doc = to_es_doc(record)
+    assert doc["@timestamp"] == "2025-03-01T10:01:41Z"
+    row = ch_row(record)
+    assert row["rule"] == "ENV_DUMP_EGRESS"
+    assert row["pid"] == 78816
+    # non-audit junk still skipped
+    assert audit_line_to_record({"seq": 1}) is None
+    assert audit_line_to_record({"alert": "not-a-dict"}) is None
+
+
+def test_shipper_one_shot_ships_audit_file(tmp_path: Path) -> None:
+    audit = tmp_path / "session.audit.jsonl"
+    alert = {"rule": "R", "severity": "high", "event_ts": 1740823301, "session": "s"}
+    audit.write_text(
+        json.dumps({"seq": 1, "prev": "0" * 64, "hash": "h1", "alert": alert})
+        + "\n"
+        + json.dumps({"seq": 2, "prev": "h1", "hash": "h2", "alert": alert})
+        + "\n"
+    )
+    stub = StubSink()
+    Shipper(ShipConfig(telemetry=audit, follow=False), [stub]).run()
+    shipped = [rec for batch in stub.batches for rec in batch]
+    assert [r["kind"] for r in shipped] == ["alert", "alert"]
+    assert shipped[0]["audit_seq"] == 1
 
 
 def test_es_bulk_body_pairs_action_and_doc_lines() -> None:

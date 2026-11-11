@@ -77,6 +77,7 @@ TEST_CASE("telemetry writer emits kind-tagged JSONL records (D32)") {
   CHECK(records[1]["kind"] == "alert");
   CHECK(records[1]["rule"] == "SSH_PERSISTENCE");
   CHECK(records[1]["pid"] == 4242);
+  CHECK(records[1]["ts"] == 1740823302); // = event_ts, so sinks get a real timestamp
   CHECK(records[2]["kind"] == "summary");
   CHECK(records[2]["events"] == 7);
   CHECK(records[2]["alerts"] == 1);

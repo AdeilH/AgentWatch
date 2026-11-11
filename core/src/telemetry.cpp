@@ -30,6 +30,7 @@ void TelemetryWriter::event(const Event &e) {
 void TelemetryWriter::alert(const Alert &a) {
   nlohmann::json rec = alert_to_json(a);
   rec["kind"] = "alert";
+  rec["ts"] = a.event_ts; // alerts carry ts like events: sinks key @timestamp on it
   line(rec);
 }
 

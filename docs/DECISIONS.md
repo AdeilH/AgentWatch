@@ -250,3 +250,13 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   CLI flags would leak secrets via `/proc/<pid>/cmdline`, so there are
   none. `http_post` grew a headers dict parameter (Content-Type + optional
   Authorization) instead of a content-type string.
+- **D35 The shipper auto-detects hash-chained audit lines.** A user tried
+  `make ship TELEMETRY=<session>.audit.jsonl` — the audit file is the only
+  artifact a plain `aw scan` leaves, so backfilling it into Kibana is the
+  right ask. `parse_line` now falls back to audit records
+  (`{"seq","prev","hash","alert"}`): the alert becomes a `kind=alert`
+  record, `ts` is normalized from `event_ts` (audit alerts never carried
+  `ts` — neither did telemetry alert records, which silently @timestamped
+  to 1970 in ES; `TelemetryWriter::alert` now emits `ts` and the sinks
+  fall back to `event_ts` for old files), and the chain fields ride along
+  as `audit_seq` / `audit_prev` / `audit_hash` for provenance.

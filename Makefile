@@ -78,14 +78,16 @@ stack:
 stack-down:
 	docker compose -f docker/docker-compose.yml down
 
-# Ship a --telemetry JSONL to the sinks (D32): make ship TELEMETRY=<file>
-# with ES_URL / CH_URL (or AGENTWATCH_ES_URL / AGENTWATCH_CH_URL already set).
-# Follows the file until interrupted — run it alongside a watch session.
+# Ship a --telemetry JSONL (or an *.audit.jsonl backfill, D35) to the sinks:
+# make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..] [FOLLOW=0]
+# Follows the file until interrupted (run alongside a watch session);
+# FOLLOW=0 ships to EOF and exits — use it to backfill finished sessions.
 ES_URL ?= $(AGENTWATCH_ES_URL)
 CH_URL ?= $(AGENTWATCH_CH_URL)
 TELEMETRY ?=
+FOLLOW ?= 1
 ship:
-	@test -n "$(TELEMETRY)" || { echo "usage: make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..]"; exit 2; }
+	@test -n "$(TELEMETRY)" || { echo "usage: make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..] [FOLLOW=0]"; exit 2; }
 	@test -n "$(ES_URL)$(CH_URL)" || { echo "no sink: set ES_URL and/or CH_URL (e.g. ES_URL=http://localhost:9200)"; exit 2; }
 	AGENTWATCH_ES_URL=$(ES_URL) AGENTWATCH_CH_URL=$(CH_URL) PYTHONPATH=$(CURDIR)/python \
-		$(CURDIR)/.venv/bin/python -m awpy ship --telemetry $(TELEMETRY)
+		$(CURDIR)/.venv/bin/python -m awpy ship --telemetry $(TELEMETRY) $(if $(filter 0,$(FOLLOW)),--no-follow,)

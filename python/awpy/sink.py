@@ -1,5 +1,7 @@
 """Pluggable telemetry sinks (D32): tail the `aw kernel --telemetry` JSONL and
 ship every event, alert and session summary to Elasticsearch and/or ClickHouse.
+Hash-chained audit files (`*.audit.jsonl`, incl. `aw scan` output) are accepted
+too and auto-detected per line (D35) — backfilling Kibana from past sessions.
 
 stdlib-only (urllib.request), matching the awpy zero-runtime-deps contract.
 Plugging a new backend means implementing the three-method Sink protocol and
@@ -82,7 +84,12 @@ def iso_utc(ts: int) -> str:
 
 
 def parse_line(line: str) -> dict | None:
-    """One telemetry JSONL line -> record; None for blanks or junk (skipped)."""
+    """One input JSONL line -> record; None for blanks or junk (skipped).
+
+    Accepts telemetry records (kind-tagged) and, for backfill, hash-chained
+    audit records (D35: {"seq","prev","hash","alert":{...}} — the only
+    artifact an `aw scan` session leaves behind).
+    """
     line = line.strip()
     if not line:
         return None
@@ -90,7 +97,30 @@ def parse_line(line: str) -> dict | None:
         record = json.loads(line)
     except json.JSONDecodeError:
         return None
-    return record if isinstance(record, dict) and isinstance(record.get("kind"), str) else None
+    if not isinstance(record, dict):
+        return None
+    if isinstance(record.get("kind"), str):
+        return record
+    return audit_line_to_record(record)
+
+
+def audit_line_to_record(record: dict) -> dict | None:
+    """Audit-chain line -> kind=alert record; chain fields ride as audit_*."""
+    alert = record.get("alert")
+    if not isinstance(alert, dict):
+        return None
+    out = dict(alert)
+    out["kind"] = "alert"
+    out.setdefault("ts", alert.get("event_ts") or 0)  # alerts pre-D32 carry event_ts only
+    for key in ("seq", "prev", "hash"):
+        if key in record:
+            out[f"audit_{key}"] = record[key]
+    return out
+
+
+def record_ts(record: dict) -> int:
+    """Canonical epoch for a record: ts, falling back to alert event_ts."""
+    return int(record.get("ts") or record.get("event_ts") or 0)
 
 
 def http_post(url: str, body: str, headers: dict[str, str], timeout: float = 5.0) -> str:
@@ -120,7 +150,7 @@ class Sink(Protocol):
 def to_es_doc(record: dict) -> dict:
     """ES doc = record + @timestamp (Kibana's default time field)."""
     doc = dict(record)
-    doc["@timestamp"] = iso_utc(record.get("ts") or 0)
+    doc["@timestamp"] = iso_utc(record_ts(record))
     return doc
 
 
@@ -135,7 +165,7 @@ def es_bulk_body(records: list[dict], index: str) -> str:
 def ch_row(record: dict) -> dict:
     """Typed columns for queries + the full record as raw JSON (CH parity)."""
     return {
-        "ts": iso_utc(record.get("ts") or 0).replace("T", " ").replace("Z", ""),
+        "ts": iso_utc(record_ts(record)).replace("T", " ").replace("Z", ""),
         "kind": str(record.get("kind", "")),
         "agent": str(record.get("agent", "")),
         "proc": str(record.get("proc", "")),
