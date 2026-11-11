@@ -32,6 +32,9 @@ std::vector<Alert> Engine::feed(const Event &event) {
     a.event_ts = event.ts;
     a.session = event.session;
     a.detail = event_primary(event) + " (" + event.source + ")";
+    a.pid = event.pid; // D30: attribution travels with every alert
+    a.proc = event.proc;
+    a.agent = event.agent;
     alerts.push_back(std::move(a));
   }
   index_++;

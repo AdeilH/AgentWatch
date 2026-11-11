@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
-# Interactive attach (D26): list every process with open network sockets,
-# pick one, optionally set watch port(s), and attach the AgentWatch kernel
-# sensor to that process tree.
+# Interactive attach (D26): list every process with open network sockets, pick
+# one or several, optionally label them (D31), set watch port(s), and attach
+# the AgentWatch kernel sensor to those process trees.
 #
 #   make watch            (or: sudo bash tools/watch-agent.sh)
 #
-# Blank choice aborts; blank watch ports default to 9999.
+# With AGENTWATCH_ES_URL / AGENTWATCH_CH_URL set, a telemetry JSONL is written
+# and the awpy shipper (D32) tails it to Elasticsearch / ClickHouse until the
+# session ends (the vars are forwarded through the sudo re-exec).
+#
+# Blank choice aborts; blank watch ports default to 9999; blank names keep the
+# kernel process name.
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
-  exec sudo bash "$0" "$@"  # the sensor needs root / CAP_BPF
+  exec sudo AGENTWATCH_ES_URL="${AGENTWATCH_ES_URL:-}" \
+    AGENTWATCH_CH_URL="${AGENTWATCH_CH_URL:-}" bash "$0" "$@" # sensor needs root / CAP_BPF
 fi
 
-cd "$(dirname "$0")/.."  # repo root
+cd "$(dirname "$0")/.." # repo root
 
 declare -A NAME PORTS
 while IFS= read -r line; do
@@ -66,13 +72,39 @@ read -r ports
 ports=${ports:-9999}
 
 args=()
-for pid in "${PIDS[@]}"; do
-  args+=(--pid "$pid")
+for pid in "${PIDS[@]}"; do # D31: optional per-pid label, default = process name
+  printf "name for pid %s [%s]: " "$pid" "${NAME[$pid]:-agent}"
+  read -r label
+  if [ -n "$label" ]; then
+    args+=("--pid" "$pid:$label")
+  else
+    args+=("--pid" "$pid")
+  fi
 done
 for p in $ports; do
-  args+=(--watch-port "$p")
+  args+=("--watch-port" "$p")
 done
-args+=(--verbose)
+args+=("--verbose")
+
+shipper_pid=""
+if [ -n "${AGENTWATCH_ES_URL:-}" ] || [ -n "${AGENTWATCH_CH_URL:-}" ]; then
+  telemetry="aw-$(date +%Y%m%d-%H%M%S).telemetry.jsonl"
+  echo "telemetry: $telemetry -> ES=${AGENTWATCH_ES_URL:-off} CH=${AGENTWATCH_CH_URL:-off}"
+  PYTHONPATH="$PWD/python" "$PWD/.venv/bin/python" -m awpy ship --telemetry "$telemetry" &
+  shipper_pid=$!
+  args+=("--telemetry" "$telemetry")
+fi
+cleanup() {
+  if [ -n "$shipper_pid" ]; then
+    kill "$shipper_pid" 2>/dev/null || true
+    wait "$shipper_pid" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
 
 echo "attaching: aw kernel ${args[*]}"
-exec ./core/build/aw kernel "${args[@]}" --rules rules
+set +e
+./core/build/aw "${args[@]}" --rules rules
+rc=$?
+set -e
+exit "$rc"

@@ -1,4 +1,5 @@
-"""awpy CLI: `python -m awpy eval corpus` and `python -m awpy demo`."""
+"""awpy CLI: `python -m awpy eval corpus`, `python -m awpy demo` and
+`python -m awpy ship --telemetry FILE` (D32: Elasticsearch/ClickHouse sinks)."""
 
 from __future__ import annotations
 
@@ -15,9 +16,35 @@ def main(argv: list[str] | None = None) -> int:
     p_eval.add_argument("corpus_dir", nargs="?", default="corpus", type=Path)
     p_eval.add_argument("--rules", default="rules", type=Path)
     sub.add_parser("demo", help="stage the end-to-end demos")
+    p_ship = sub.add_parser(
+        "ship", help="tail a --telemetry JSONL into Elasticsearch/ClickHouse (D32)"
+    )
+    p_ship.add_argument("--telemetry", required=True, type=Path)
+    p_ship.add_argument("--elasticsearch", default=None, help="ES base URL (or AGENTWATCH_ES_URL)")
+    p_ship.add_argument("--es-index", default="aw")
+    p_ship.add_argument("--clickhouse", default=None, help="CH http URL (or AGENTWATCH_CH_URL)")
+    p_ship.add_argument("--ch-database", default="agentwatch")
+    p_ship.add_argument("--ch-table", default="events")
+    p_ship.add_argument("--batch-size", type=int, default=50)
+    p_ship.add_argument("--no-follow", action="store_true", help="ship to EOF and exit")
     args = parser.parse_args(argv)
     if args.command == "eval":
         return eval_mod.main(args.corpus_dir, args.rules)
+    if args.command == "ship":
+        from . import sink
+
+        return sink.main(
+            sink.ShipConfig(
+                telemetry=args.telemetry,
+                elasticsearch=args.elasticsearch,
+                es_index=args.es_index,
+                clickhouse=args.clickhouse,
+                ch_database=args.ch_database,
+                ch_table=args.ch_table,
+                batch_size=args.batch_size,
+                follow=not args.no_follow,
+            )
+        )
     from . import demo  # imported lazily; demo lands in phase 8
 
     return demo.main()

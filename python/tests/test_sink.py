@@ -1,0 +1,184 @@
+"""Sink contract tests: record mapping, bulk shapes, and a live localhost HTTP
+round trip against a recording server (no network beyond 127.0.0.1)."""
+
+from __future__ import annotations
+
+import http.server
+import json
+import threading
+from pathlib import Path
+from urllib.parse import unquote_plus
+
+import pytest
+
+from awpy.sink import (
+    ClickHouseSink,
+    ElasticsearchSink,
+    ShipConfig,
+    Shipper,
+    build_sinks,
+    ch_row,
+    es_bulk_body,
+    parse_line,
+    to_es_doc,
+)
+
+
+class RecordingHandler(http.server.BaseHTTPRequestHandler):
+    received: list[tuple[str, str]] = []
+
+    def do_POST(self) -> None:  # noqa: N802 (http.server naming)
+        length = int(self.headers.get("Content-Length", "0"))
+        body = self.rfile.read(length).decode("utf-8")
+        RecordingHandler.received.append((self.path, body))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+@pytest.fixture()
+def http_server():
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RecordingHandler)
+    RecordingHandler.received.clear()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+def event_record(pid: int = 4242) -> dict:
+    return {
+        "kind": "event",
+        "ts": 1740823300,
+        "session": "k-1",
+        "source": "kernel",
+        "tool": "exec",
+        "command": "/usr/bin/printenv",
+        "pid": pid,
+        "proc": "printenv",
+        "agent": "claude-main",
+    }
+
+
+def test_parse_line_accepts_kind_tagged_records_and_skips_junk() -> None:
+    assert parse_line(json.dumps(event_record()))["kind"] == "event"
+    assert parse_line("") is None
+    assert parse_line("not json") is None
+    assert parse_line('{"kind": 1}') is None  # kind must tag a JSON object
+    assert parse_line('{"ts": 1}') is None  # no kind tag -> not telemetry
+
+
+def test_to_es_doc_adds_kibana_time_field() -> None:
+    doc = to_es_doc(event_record())
+    assert doc["@timestamp"] == "2025-03-01T10:01:40Z"  # 1740823300 (matches C++ contract)
+    assert doc["pid"] == 4242
+
+
+def test_es_bulk_body_pairs_action_and_doc_lines() -> None:
+    body = es_bulk_body([event_record()], "aw-2025.03.01")
+    lines = body.strip().split("\n")
+    assert len(lines) == 2
+    action = json.loads(lines[0])
+    assert action == {"index": {"_index": "aw-2025.03.01"}}
+    assert json.loads(lines[1])["@timestamp"].endswith("Z")
+
+
+def test_ch_row_maps_typed_columns_and_keeps_raw() -> None:
+    row = ch_row(event_record())
+    assert row["ts"] == "2025-03-01 10:01:40"
+    assert row["pid"] == 4242
+    assert row["kind"] == "event"
+    assert row["proc"] == "printenv"
+    assert json.loads(row["raw"])["command"] == "/usr/bin/printenv"
+
+
+def test_elasticsearch_sink_installs_template_and_bulks(http_server) -> None:
+    sink = ElasticsearchSink(http_server, "aw")
+    sink.start()
+    sink.send([event_record()])
+    paths = [p for p, _ in RecordingHandler.received]
+    assert paths == ["/_index_template/agentwatch", "/_bulk"]
+    template = json.loads(RecordingHandler.received[0][1])
+    assert template["index_patterns"] == ["aw-*"]
+    props = template["template"]["mappings"]["properties"]
+    assert props["agent"]["type"] == "keyword"
+    bulk_body = RecordingHandler.received[1][1]
+    assert '"_index":"aw-' in bulk_body.replace(" ", "")
+
+
+def test_clickhouse_sink_creates_database_and_table(http_server) -> None:
+    sink = ClickHouseSink(http_server, "agentwatch", "events")
+    sink.start()
+    paths = [unquote_plus(p) for p, _ in RecordingHandler.received]
+    assert len(paths) == 2
+    assert paths[0] == "/?query=CREATE DATABASE IF NOT EXISTS agentwatch"
+    assert paths[1].startswith("/?query=CREATE TABLE IF NOT EXISTS agentwatch.events")
+    assert "ENGINE = MergeTree ORDER BY (ts, session, pid)" in paths[1]
+    assert ", raw String" in paths[1]
+
+
+def test_clickhouse_insert_carries_json_each_row(http_server) -> None:
+    sink = ClickHouseSink(http_server, "agentwatch", "events")
+    sink.start()
+    RecordingHandler.received.clear()
+    sink.send([event_record()])
+    path, body = RecordingHandler.received[-1]
+    assert "INSERT INTO agentwatch.events FORMAT JSONEachRow" in unquote_plus(path)
+    rows = [json.loads(line) for line in body.strip().split("\n")]
+    assert rows[0]["pid"] == 4242
+    assert rows[0]["kind"] == "event"
+
+
+def test_build_sinks_uses_env_fallback_and_fails_without_any() -> None:
+    cfg = ShipConfig(telemetry=Path("t.jsonl"))
+    sinks = build_sinks(
+        cfg, {"AGENTWATCH_ES_URL": "http://es:9200", "AGENTWATCH_CH_URL": "http://ch:8123"}
+    )
+    assert [type(s).__name__ for s in sinks] == ["ElasticsearchSink", "ClickHouseSink"]
+    flags = ShipConfig(telemetry=Path("t.jsonl"), elasticsearch="http://es:9200")
+    assert len(build_sinks(flags, {})) == 1  # flags win over empty env
+    with pytest.raises(SystemExit):
+        build_sinks(cfg, {})
+
+
+class StubSink:
+    def __init__(self) -> None:
+        self.batches: list[list[dict]] = []
+        self.started = False
+        self.stopped = False
+
+    def start(self) -> None:
+        self.started = True
+
+    def send(self, records: list[dict]) -> None:
+        self.batches.append(records)
+
+    def stop(self) -> None:
+        self.stopped = True
+
+
+def test_shipper_one_shot_ships_events_and_skips_junk(tmp_path: Path) -> None:
+    telemetry = tmp_path / "telemetry.jsonl"
+    telemetry.write_text(
+        json.dumps(event_record())
+        + "\ngarbage line\n\n"
+        + json.dumps({**event_record(), "kind": "alert", "rule": "X"})
+        + "\n"
+    )
+    stub = StubSink()
+    config = ShipConfig(telemetry=telemetry, follow=False)
+    result = Shipper(config, [stub]).run()
+    assert result == 0
+    assert stub.started and stub.stopped
+    shipped = [rec for batch in stub.batches for rec in batch]
+    assert [r["kind"] for r in shipped] == ["event", "alert"]
+
+
+def test_shipper_missing_file_in_one_shot_is_a_clean_noop(tmp_path: Path) -> None:
+    stub = StubSink()
+    config = ShipConfig(telemetry=tmp_path / "absent.jsonl", follow=False)
+    Shipper(config, [stub]).run()
+    assert stub.batches == []
+    assert stub.stopped

@@ -61,3 +61,35 @@ TEST_CASE("--pid rejects non-numeric, zero, and empty entries") {
   const char *gap[] = {"aw", "kernel", "--pid", "1,,2"};
   CHECK(!aw::parse_args(4, gap).is_ok());
 }
+
+TEST_CASE("--pid <pid>:<name> attaches a label to that pid (D31)") {
+  const char *argv[] = {"aw", "kernel", "--pid", "11:claude-main", "--pid", "22,33:worker"};
+  auto o = parse_ok(6, argv);
+  REQUIRE(o.pids.size() == 3);
+  CHECK(o.pid_names.at(11) == "claude-main");
+  CHECK(o.pid_names.at(33) == "worker");
+  CHECK(o.pid_names.size() == 2);
+}
+
+TEST_CASE("--pid labels are validated (D31)") {
+  const char *empty[] = {"aw", "kernel", "--pid", "11:"};
+  CHECK(!aw::parse_args(4, empty).is_ok());
+  const char *badpid[] = {"aw", "kernel", "--pid", ":claude"};
+  CHECK(!aw::parse_args(4, badpid).is_ok());
+}
+
+TEST_CASE("--name sets the default agent label (D31)") {
+  const char *argv[] = {"aw", "kernel", "--name", "my-agent", "--pid", "7"};
+  auto o = parse_ok(6, argv);
+  CHECK(o.name == "my-agent");
+  CHECK(o.pid_names.empty());
+}
+
+TEST_CASE("--name and --telemetry are kernel-mode only (D31/D32)") {
+  const char *name[] = {"aw", "scan", "f.jsonl", "--name", "x"};
+  CHECK(!aw::parse_args(5, name).is_ok());
+  const char *tele[] = {"aw", "scan", "f.jsonl", "--telemetry", "t.jsonl"};
+  CHECK(!aw::parse_args(5, tele).is_ok());
+  const char *ok[] = {"aw", "kernel", "--pid", "7", "--telemetry", "t.jsonl"};
+  CHECK(aw::parse_args(6, ok).is_ok());
+}

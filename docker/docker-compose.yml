@@ -1,0 +1,72 @@
+# AgentWatch observability stack (D33): Elasticsearch + Kibana + ClickHouse.
+#
+#   docker compose -f docker/docker-compose.yml up -d
+#   -> Elasticsearch  http://localhost:9200
+#   -> Kibana         http://localhost:5601   (create a data view over aw-*)
+#   -> ClickHouse     http://localhost:8123   (http) / 9000 (native)
+#
+# Local development only: security is disabled so the shipper needs no
+# credentials and Kibana opens straight into the UI. Never expose these ports
+# beyond the machine (see docker/README.md).
+name: agentwatch
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+    container_name: agentwatch-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.17.4
+    container_name: agentwatch-kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5601/api/status || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    container_name: agentwatch-clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    ports:
+      - "8123:8123" # http interface — the sink endpoint
+      - "9000:9000" # native client: docker compose exec clickhouse clickhouse-client
+    volumes:
+      - chdata:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  esdata:
+  chdata:

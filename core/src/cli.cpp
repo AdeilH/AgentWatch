@@ -72,7 +72,7 @@ Result<Options> parse_args(int argc, const char *const *argv) {
       if (!port || *port < 1 || *port > 65535)
         return Result<Options>::err("--watch-port must be an integer in 1..65535");
       o.watch_ports.push_back(static_cast<int>(*port));
-    } else if (a == "--pid") { // D28: repeatable; commas allowed
+    } else if (a == "--pid") { // D28: repeatable; commas allowed; D31: <pid>:<name> labels
       if (++i >= argc)
         return Result<Options>::err("--pid needs a value");
       const std::string list = argv[i];
@@ -81,14 +81,35 @@ Result<Options> parse_args(int argc, const char *const *argv) {
         const std::size_t comma = list.find(',', start);
         const std::string tok =
             list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
-        const auto pid = to_int(tok);
+        const std::size_t colon = tok.find(':');
+        const std::string num = colon == std::string::npos ? tok : tok.substr(0, colon);
+        const auto pid = to_int(num);
         if (!pid || *pid <= 0)
-          return Result<Options>::err("--pid must be positive integers (comma-separated ok)");
+          return Result<Options>::err("--pid must be positive integers, optional :name "
+                                      "(comma-separated ok)");
+        if (colon != std::string::npos) {
+          const std::string label = tok.substr(colon + 1);
+          if (label.empty())
+            return Result<Options>::err("--pid label after ':' must not be empty");
+          o.pid_names[*pid] = label;
+        }
         o.pids.push_back(*pid);
         if (comma == std::string::npos)
           break;
         start = comma + 1;
       }
+    } else if (a == "--name") { // D31: default label for the agent tree
+      if (++i >= argc)
+        return Result<Options>::err("--name needs a value");
+      o.name = argv[i];
+      if (o.name.empty())
+        return Result<Options>::err("--name must not be empty");
+    } else if (a == "--telemetry") { // D32: JSONL side-channel for downstream sinks
+      if (++i >= argc)
+        return Result<Options>::err("--telemetry needs a value");
+      o.telemetry = argv[i];
+      if (o.telemetry.empty())
+        return Result<Options>::err("--telemetry must not be empty");
     } else if (a == "--verbose") { // D28: live event log while attached
       o.verbose = true;
     } else if (a == "--format") {
@@ -132,6 +153,10 @@ Result<Options> parse_args(int argc, const char *const *argv) {
   } else {
     if (!o.watch_ports.empty())
       return Result<Options>::err("--watch-port is only valid with 'aw kernel'");
+    if (!o.pid_names.empty() || !o.name.empty())
+      return Result<Options>::err("--pid name labels / --name are only valid with 'aw kernel'");
+    if (!o.telemetry.empty())
+      return Result<Options>::err("--telemetry is only valid with 'aw kernel'");
     if (!positional.empty())
       o.input = positional[0];
   }
@@ -142,7 +167,8 @@ const char *usage_text() {
   return "usage:\n"
          "  aw scan   <events.jsonl | transcript.jsonl> [--rules DIR] [--audit-path F] [--json]\n"
          "  aw watch  <transcript.jsonl> [same flags]\n"
-         "  aw kernel (--run <cmd...> | --pid <pid>[,pid...]) [--watch-port N]... [--verbose]\n"
+         "  aw kernel (--run <cmd...> | --pid <pid>[:name][,pid...]) [--name LABEL]\n"
+         "            [--watch-port N]... [--verbose] [--telemetry FILE]\n"
          "            [--rules DIR] [--audit-path F] [--json] [--max-events N]\n"
          "  aw verify <audit.jsonl>\n"
          "  aw check  [DIR]\n"

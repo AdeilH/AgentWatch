@@ -53,6 +53,32 @@ TEST_CASE("event_from_json rejects junk") {
   CHECK(!aw::event_from_json(nlohmann::json::parse("{\"tool\":\"nope\"}")).has_value());
 }
 
+TEST_CASE("attribution fields ride along only when known (D30/D31)") {
+  auto e = make_event(Tool::Bash); // transcript: no pid/proc/agent
+  const auto plain = aw::event_to_json(e);
+  CHECK(!plain.contains("pid"));
+  CHECK(!plain.contains("proc"));
+  CHECK(!plain.contains("agent"));
+
+  auto k = make_event(Tool::Exec);
+  k.pid = 4242;
+  k.proc = "printenv";
+  k.agent = "claude-main";
+  const auto j = aw::event_to_json(k);
+  CHECK(j["pid"] == 4242);
+  CHECK(j["proc"] == "printenv");
+  CHECK(j["agent"] == "claude-main");
+  const auto back = aw::event_from_json(j);
+  REQUIRE(back.has_value());
+  CHECK(back->pid == 4242);
+  CHECK(back->proc == "printenv");
+  CHECK(back->agent == "claude-main");
+
+  auto zero = make_event(Tool::Exec);
+  zero.pid = 0; // pid 0 means unknown — never serialized
+  CHECK(!aw::event_to_json(zero).contains("pid"));
+}
+
 TEST_CASE("iso8601 timestamps") {
   CHECK(*aw::parse_iso8601("1970-01-01T00:00:00Z") == 0);
   CHECK(*aw::parse_iso8601("2025-03-01T10:00:02.000Z") == 1740823202);

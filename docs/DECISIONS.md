@@ -193,3 +193,50 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   but per user decision v1.0 keeps the plain password prompt; the
   sudoers line is documented here for when they opt in:
   `adeel ALL=(root) NOPASSWD: /home/adeel/agentwatch/core/build/aw kernel *`
+
+## Phase 8
+
+- **D30 Attribution fields (`pid`, `proc`) resolved in userspace; the wire
+  protocol stays v1.** Every wire record already carries the tgid, so `pid`
+  needed no protocol change. The process name (`proc`) is deliberately not on
+  the wire: exec events take the tracepoint's binary filename (a basename,
+  never comm-truncated), and connect/open events read `/proc/<pid>/comm` at
+  consume time — the task is still alive when the ringbuf drains, so the
+  lookup lands beside the event it describes. Non-exec `proc` values are
+  comm-truncated to 15 chars (kernel TASK_COMM_LEN); the exec event's argv
+  and path carry the full identity, accepted gap. Events and alerts serialize
+  the new fields only when known (`pid > 0`), so transcript-path alerts and
+  the stored contracts keep their exact shape.
+- **D31 Custom agent names are labels (`--pid pid:name`, `--name`), kept
+  separate from kernel truth.** `agent` is a user-controlled display field;
+  `pid`/`proc` remain the forensic facts. An explicit `pid:name` labels that
+  exact pid; an unlabeled fork walks the `/proc` ppid chain (bounded at 8
+  hops) to its labeled root, so the whole agent tree inherits the name —
+  including forks that happen after attach — and chain hits memoize per pid
+  (one walk per agent, not per event). `--name` is the fallback label for
+  `--run` children and unlabeled trees. In multi-agent sessions each tree
+  resolves to its own label. `make watch` prompts for a per-pid name, default
+  being the process name it already shows.
+- **D32 Telemetry is an additive JSONL side-channel (`aw kernel --telemetry
+  F`); downstream shipping lives in Python, not the core.** The C++ core
+  stays dependency-free — no HTTP stack crosses the licensing/architecture
+  boundary. `TelemetryWriter` appends `kind`-tagged records (`event` /
+  `alert` / `summary`) and never blocks the alert path: a closed writer
+  no-ops, write failures are not fatal. `python -m awpy ship` tails the file
+  and fans records out to pluggable sinks — a three-method Sink protocol
+  (`start`/`send`/`stop`) plus one `build_sinks()` branch per backend;
+  stdlib `urllib` keeps the zero-runtime-deps contract. Delivery is
+  at-least-once per sink with bounded retries; a down sink drops its batch
+  with a warning rather than stalling the watch. The `summary` record is
+  D25's human "agent dialed" line made machine-readable (dial counts, lost
+  events, score).
+- **D33 The observability stack is docker-compose, dev-mode insecure,
+  Elasticsearch/Kibana first.** Elasticsearch 8.17.4 (single node, xpack
+  security off) + Kibana 8.17.4 + ClickHouse 24.8 on one compose network
+  (`docker/docker-compose.yml`, `make stack`). The shipper installs the
+  `agentwatch` index template (`aw-*`, typed fields for agent/proc/pid/rule/
+  severity/command) idempotently at start, so Kibana needs only a data view.
+  ClickHouse receives the same records as a wide MergeTree with a `raw`
+  column for the full record; a ClickHouse frontend is deliberately deferred.
+  Security-off is acceptable because the stack binds localhost of a dev
+  machine — docker/README.md says never to expose those ports.

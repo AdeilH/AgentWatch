@@ -43,9 +43,17 @@ harness admits to) and the **kernel** (what actually happened, harness-agnostic)
   touching payloads.
 - **Demos** — `make demo` (transcript attack, audit verify, live-rule beat) and
   `sudo make demo-kernel` (fake agent caught from pure syscall truth, HOME sandboxed).
+- **Observability (D30–D33)** — every event, alert and log line carries `pid`, the
+  kernel-truth process name `proc`, and the user's label `agent` (`--pid pid:name`,
+  `--name`; forked children inherit via the ppid chain). `aw kernel --telemetry F`
+  streams kind-tagged JSONL (events, alerts, end-of-session summary) and
+  `python -m awpy ship` tails it into pluggable sinks — Elasticsearch (Kibana-first;
+  the `aw-*` index template self-installs) and ClickHouse. `make stack` brings up a
+  dev compose stack of Elasticsearch + Kibana + ClickHouse.
 
 ### Not done yet
 
+- **ClickHouse frontend** — the sink ships parity data today; no UI (deliberate, ES/Kibana first).
 - `aw watch` (transcript tail mode) — CLI stub only (§8).
 - **TLS payload inspection for real agents** — real agent traffic is HTTPS; plaintext
   inspection needs the local-proxy/MITM approach (§14.3, `ANTHROPIC_BASE_URL`), not the sensor.
@@ -82,11 +90,34 @@ dialed port summarized for free:
 sudo ./core/build/aw kernel --watch-port 9999 --run <any-command...>
 sudo make watch                   # interactive: lists processes using network
                                   # ports, pick one or several (comma-separated),
-                                  # set watch port(s), attach with live event log
+                                  # optionally name each agent, set watch port(s),
+                                  # attach with live event log
 sudo ./core/build/aw kernel --pid <pid1,pid2> --verbose   # attach to running agents
-# while attached: "[event] pid=123 exec curl ..." streams live; alerts print on top
+sudo ./core/build/aw kernel --pid 4242:claude-main --name my-agent --verbose
+# while attached: "[event] pid=4242 proc=curl agent=claude-main exec curl ..."
 # end of session: "agent dialed: 1.2.3.4:443 x5, 127.0.0.1:9999 x2 ..."
 ```
+
+`--pid pid:name` (D31) stamps a custom agent name on every log line, alert and
+telemetry record for that pid's whole process tree — forks included; `--name` is
+the fallback label for `--run` sessions. `pid` and the kernel-truth process name
+`proc` are always logged (D30).
+
+**See it in Kibana / ClickHouse (observability stack, D33):**
+
+```sh
+make stack                        # docker compose: Elasticsearch + Kibana + ClickHouse
+sudo ./core/build/aw kernel --pid 4242:claude-main --verbose \
+    --telemetry aw.telemetry.jsonl   # every event + alert -> JSONL side-channel
+make ship TELEMETRY=aw.telemetry.jsonl ES_URL=http://localhost:9200 \
+    CH_URL=http://localhost:8123     # follow-mode shipper (Ctrl-C when done)
+# Kibana (localhost:5601): create a data view over aw-* — every exec/connect/open,
+# every alert, and the session summaries, filterable by agent, proc, pid, kind.
+```
+
+`make watch` starts the shipper automatically when `AGENTWATCH_ES_URL` or
+`AGENTWATCH_CH_URL` is set (see `docker/README.md`). The shipper is pluggable
+(3-method sink protocol) and stdlib-only; ClickHouse data has no frontend yet.
 
 `--watch-port` (repeatable, goes *before* `--run`) raises a MEDIUM alert the
 moment the agent dials that port; all ports the agent dials are listed in the
@@ -123,6 +154,10 @@ agent pid ────▶ sensor (eBPF) ───────────┤─�
                          normalized      │      ▲         audit.jsonl (hash-chained)
                          events          └──────┘         --json (stdout)
 rules/*.aw ────▶ dsl::compile ──▶ RuleSet
+                                        events + alerts
+                                              └──▶ --telemetry F ──▶ awpy ship
+                                                    (kind-tagged      ├─▶ Elasticsearch/Kibana
+                                                    JSONL, D32)       └─▶ ClickHouse
 ```
 
 - Detection logic lives only in C++ (`core/`) and `.aw` rules.
@@ -211,8 +246,9 @@ by MIT-licensed loaders of GPL BPF programs.
 
     core/      C++20: parser, DSL, engine, audit, score, sensor loader (+vendor: json, doctest, sha256)
     kernel/    sensor.bpf.c (GPL-2.0) — the eBPF probes
-    python/    awpy: wrapper, eval corpus, demos (stdlib-only)
+    python/    awpy: wrapper, eval corpus, demos, telemetry shipper (stdlib-only)
     rules/     the rule catalog (.aw) incl. watched-ports config
     contracts/ golden JSON schema pairs
+    docker/    observability stack: elasticsearch + kibana + clickhouse (compose)
     corpus/    labeled eval corpus            demo/  demo assets + scripts
     docs/      DECISIONS.md — every design call and spec conflict (read this second)

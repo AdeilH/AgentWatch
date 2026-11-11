@@ -7,8 +7,10 @@
 #   make test    — the two test suites
 #   make check   — validate the shipped ruleset
 #   make demo    — the end-to-end story (see demo/DEMO.md)
+#   make stack   — the observability stack (docker/README.md)
+#   make ship    — tail a --telemetry file into Elasticsearch/ClickHouse
 
-.PHONY: build fmt lint test check eval demo demo-kernel exfil-demo watch e2e-kernel
+.PHONY: build fmt lint test check eval demo demo-kernel exfil-demo watch e2e-kernel stack stack-down ship
 
 # awpy resolves its imports relative to the repo, and pytest/ruff live in
 # the project venv — put both on PATH for every Python target below.
@@ -67,3 +69,23 @@ watch:
 # AGENTWATCH_KERNEL_E2E=1; otherwise prints "skipped: no CAP_BPF" and exits 0.
 e2e-kernel:
 	@if [ "$$AGENTWATCH_KERNEL_E2E" = "1" ]; then bash demo/kernel/e2e.sh; else echo "skipped: no CAP_BPF (set AGENTWATCH_KERNEL_E2E=1)"; fi
+
+# Observability stack (D33): Elasticsearch + Kibana + ClickHouse, dev mode.
+# Kibana lands on http://localhost:5601 (data view over aw-*).
+stack:
+	docker compose -f docker/docker-compose.yml up -d
+
+stack-down:
+	docker compose -f docker/docker-compose.yml down
+
+# Ship a --telemetry JSONL to the sinks (D32): make ship TELEMETRY=<file>
+# with ES_URL / CH_URL (or AGENTWATCH_ES_URL / AGENTWATCH_CH_URL already set).
+# Follows the file until interrupted — run it alongside a watch session.
+ES_URL ?= $(AGENTWATCH_ES_URL)
+CH_URL ?= $(AGENTWATCH_CH_URL)
+TELEMETRY ?=
+ship:
+	@test -n "$(TELEMETRY)" || { echo "usage: make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..]"; exit 2; }
+	@test -n "$(ES_URL)$(CH_URL)" || { echo "no sink: set ES_URL and/or CH_URL (e.g. ES_URL=http://localhost:9200)"; exit 2; }
+	AGENTWATCH_ES_URL=$(ES_URL) AGENTWATCH_CH_URL=$(CH_URL) PYTHONPATH=$(CURDIR)/python \
+		$(CURDIR)/.venv/bin/python -m awpy ship --telemetry $(TELEMETRY)

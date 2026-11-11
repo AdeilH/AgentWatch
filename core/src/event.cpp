@@ -62,6 +62,12 @@ std::optional<Event> event_from_json(const nlohmann::json &j) {
     e.content = it->get<std::string>();
   if (auto it = j.find("body_size"); it != j.end() && it->is_number())
     e.body_size = it->get<std::int64_t>();
+  if (auto it = j.find("pid"); it != j.end() && it->is_number())
+    e.pid = it->get<std::int64_t>();
+  if (auto it = j.find("proc"); it != j.end() && it->is_string())
+    e.proc = it->get<std::string>();
+  if (auto it = j.find("agent"); it != j.end() && it->is_string())
+    e.agent = it->get<std::string>();
   return e;
 }
 
@@ -83,6 +89,12 @@ nlohmann::json event_to_json(const Event &e) {
     j["content"] = e.content;
   if (e.tool == Tool::Network)
     j["body_size"] = e.body_size;
+  if (e.pid > 0) // D30: attribution fields ride along only when known
+    j["pid"] = e.pid;
+  if (!e.proc.empty())
+    j["proc"] = e.proc;
+  if (!e.agent.empty())
+    j["agent"] = e.agent;
   return j;
 }
 

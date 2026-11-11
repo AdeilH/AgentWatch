@@ -42,6 +42,7 @@ add_library(awcore STATIC
   src/dsl/watch_port.cpp
   src/report.cpp
   src/score.cpp
+  src/telemetry.cpp
   vendor/sha256.cpp
 )
 
@@ -81,6 +82,7 @@ add_executable(aw_tests
   tests/score_test.cpp
   tests/watch_port_test.cpp
   tests/sha256_test.cpp
+  tests/telemetry_test.cpp
 )
 target_include_directories(aw_tests PRIVATE tests ${CMAKE_SOURCE_DIR} ..)
 target_link_libraries(aw_tests PRIVATE awcore)

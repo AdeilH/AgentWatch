@@ -1,5 +1,6 @@
 #pragma once
 // Hand-rolled arg parsing (spec §8). Exit codes: 0 clean, 1 alerts, 2 usage/IO/priv/error.
+#include <map>
 #include <string>
 #include <vector>
 
@@ -22,7 +23,10 @@ struct Options {
   std::vector<std::int64_t> pids; // D28: attach to one or more agent pids
   bool verbose = false;           // D28: print every event as it arrives
   std::int64_t max_events = 100000;
-  std::vector<int> watch_ports; // D25: injects a watched-port rule at startup
+  std::vector<int> watch_ports;                  // D25: injects a watched-port rule at startup
+  std::map<std::int64_t, std::string> pid_names; // D31: --pid <pid>:<name> labels
+  std::string name;                              // D31: --name, label for the agent tree
+  std::string telemetry;                         // D32: --telemetry FILE (JSONL side-channel)
 };
 
 [[nodiscard]] Result<Options> parse_args(int argc, const char *const *argv);

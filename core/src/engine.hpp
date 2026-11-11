@@ -19,6 +19,9 @@ struct Alert {
   std::int64_t event_ts = 0;
   std::string session;
   std::string detail;
+  std::int64_t pid = 0; // D30: pid that triggered (kernel source); 0 = unknown
+  std::string proc;     // D30: process name at trigger time
+  std::string agent;    // D31: user label for the watched agent
 };
 
 class Engine {

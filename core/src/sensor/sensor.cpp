@@ -12,9 +12,11 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -27,6 +29,7 @@
 #include "report.hpp"
 #include "score.hpp"
 #include "sensitive.hpp"
+#include "telemetry.hpp"
 #include "wire.hpp"
 
 namespace aw::sensor {
@@ -81,6 +84,73 @@ std::optional<std::string> proc_cwd(std::int64_t pid) {
   return std::string(buf, static_cast<std::size_t>(n));
 }
 
+// Field 4 of /proc/<pid>/stat; parsed after the last ')' so a comm containing
+// spaces cannot shift the fields.
+std::optional<std::int64_t> proc_ppid(std::int64_t pid) {
+  std::ifstream f("/proc/" + std::to_string(pid) + "/stat");
+  if (!f)
+    return std::nullopt;
+  const std::string data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  const auto paren = data.rfind(')');
+  if (paren == std::string::npos)
+    return std::nullopt;
+  std::istringstream ss(data.substr(paren + 1));
+  std::string state;
+  std::int64_t ppid = 0;
+  if (!(ss >> state >> ppid) || ppid <= 0)
+    return std::nullopt;
+  return ppid;
+}
+
+std::string basename_of(const std::string &p) {
+  const auto pos = p.find_last_of('/');
+  return pos == std::string::npos ? p : p.substr(pos + 1);
+}
+
+// D30: /proc/<pid>/comm — the task is alive when the ringbuf drains, so the
+// lookup lands in the same syscall window that produced the event.
+std::string proc_comm(std::int64_t pid) {
+  std::ifstream f("/proc/" + std::to_string(pid) + "/comm");
+  std::string line;
+  if (!f || !std::getline(f, line))
+    return "";
+  while (!line.empty() && (line.back() == '\n' || line.back() == '\r'))
+    line.pop_back();
+  return line;
+}
+
+// D30: exec events carry the binary name from the tracepoint itself; for
+// connect/open the comm lookup is the only kernel-truth name available.
+std::string proc_name(const WireEvent &w, Tool tool) {
+  if (tool == Tool::Exec)
+    return basename_of(w.path);
+  return proc_comm(static_cast<std::int64_t>(w.pid));
+}
+
+// D31: label for an event's process. An explicit --pid pid:name wins; an
+// unlabeled fork walks the /proc ppid chain (bounded) to its labeled agent
+// root — so the whole tree inherits the name — and falls back to --name.
+// Chain hits memoize per pid: one procfs walk per agent, not per event.
+std::string agent_label(std::int64_t pid, const std::map<std::int64_t, std::string> &labels,
+                        const std::string &fallback, std::map<std::int64_t, std::string> &memo) {
+  if (const auto direct = labels.find(pid); direct != labels.end())
+    return direct->second;
+  if (const auto cached = memo.find(pid); cached != memo.end())
+    return cached->second;
+  std::int64_t cur = pid;
+  for (int hops = 0; hops < 8; ++hops) {
+    const auto ppid = proc_ppid(cur);
+    if (!ppid)
+      break;
+    if (const auto it = labels.find(*ppid); it != labels.end()) {
+      memo.emplace(pid, it->second);
+      return it->second;
+    }
+    cur = *ppid;
+  }
+  return fallback;
+}
+
 struct PumpCtx {
   Engine *engine;
   std::string session;
@@ -88,6 +158,10 @@ struct PumpCtx {
   std::map<std::string, int> *dialed; // D25: url -> connect count
   bool verbose = false;               // D28: live event log
   std::uint64_t seen = 0;
+  const std::map<std::int64_t, std::string> *labels = nullptr; // D31: pid -> custom name
+  std::string default_label;                      // D31: --name fallback for the whole agent tree
+  std::map<std::int64_t, std::string> label_memo; // D31: ppid-chain hits, per session
+  TelemetryWriter *telemetry = nullptr; // D32: JSONL side-channel (closed writer = disabled)
 };
 
 int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
@@ -116,13 +190,27 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   auto event = wire_to_event(w, ctx->session, ts, cwd);
   if (!event)
     return 0;
-  if (ctx->verbose) // D28: live log of every normalized event
-    std::cerr << "[event] pid=" << w.pid << " " << tool_to_string(event->tool) << " "
-              << event_primary(*event) << "\n";
+  event->pid = static_cast<std::int64_t>(w.pid); // D30: attribution on every event
+  event->proc = proc_name(w, event->tool);
+  static const std::map<std::int64_t, std::string> kNoLabels;
+  const auto &labels = ctx->labels != nullptr ? *ctx->labels : kNoLabels;
+  event->agent =
+      agent_label(static_cast<std::int64_t>(w.pid), labels, ctx->default_label, ctx->label_memo);
+  if (ctx->verbose) { // D28: live log of every normalized event
+    std::cerr << "[event] pid=" << w.pid;
+    if (!event->proc.empty())
+      std::cerr << " proc=" << event->proc;
+    if (!event->agent.empty())
+      std::cerr << " agent=" << event->agent;
+    std::cerr << " " << tool_to_string(event->tool) << " " << event_primary(*event) << "\n";
+  }
+  ctx->telemetry->event(*event); // D32: no-op when no --telemetry file was given
   if (event->tool == Tool::Network)
     (*ctx->dialed)[event->url]++;
-  for (auto &a : ctx->engine->feed(*event))
+  for (auto &a : ctx->engine->feed(*event)) {
+    ctx->telemetry->alert(a);
     ctx->alerts->push_back(std::move(a));
+  }
   ctx->seen++;
   return 0;
 }
@@ -146,6 +234,16 @@ std::string sensor_object_path() {
 } // namespace
 
 int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
+  TelemetryWriter telemetry; // D32: a closed writer no-ops; open() below enables it
+  if (!opts.telemetry.empty()) {
+    auto t = TelemetryWriter::open(opts.telemetry);
+    if (!t.is_ok()) {
+      std::cerr << "error: " << t.error() << "\n";
+      return 2;
+    }
+    telemetry = std::move(t.value());
+  }
+
   const std::string obj_path = sensor_object_path();
   BpfObject obj(bpf_object__open(obj_path.c_str()));
   if (!obj) {
@@ -252,7 +350,17 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   Engine engine(rules);
   std::vector<Alert> alerts;
   std::map<std::string, int> dialed;
-  PumpCtx pump_ctx{&engine, session, &alerts, &dialed, opts.verbose, 0};
+  const std::map<std::int64_t, std::string> labels = opts.pid_names; // D31: pid -> custom name
+  PumpCtx pump_ctx{.engine = &engine,
+                   .session = session,
+                   .alerts = &alerts,
+                   .dialed = &dialed,
+                   .verbose = opts.verbose,
+                   .seen = 0,
+                   .labels = &labels,
+                   .default_label = opts.name,
+                   .label_memo = {},
+                   .telemetry = &telemetry};
   RingBuf rb(ring_buffer__new(bpf_map__fd(events), on_sample, &pump_ctx, nullptr));
   if (!rb) {
     std::cerr << "aw kernel: ring_buffer__new failed\n";
@@ -296,6 +404,7 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   }
 
   const auto score = score_alerts(alerts);
+  telemetry.summary(session, pump_ctx.seen, alerts.size(), dialed, score, lost); // D32
   emit_output(alerts, score, session, opts.json);
   const std::string audit_path =
       opts.audit_path.empty() ? session + ".audit.jsonl" : opts.audit_path;

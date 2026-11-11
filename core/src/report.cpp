@@ -16,8 +16,30 @@ nlohmann::json alert_to_json(const Alert &a) {
   j["event_ts"] = a.event_ts;
   j["session"] = a.session;
   j["detail"] = a.detail;
+  if (a.pid > 0) // D30: attribution fields ride along only when known
+    j["pid"] = a.pid;
+  if (!a.proc.empty())
+    j["proc"] = a.proc;
+  if (!a.agent.empty())
+    j["agent"] = a.agent;
   return j; // nlohmann default json: sorted keys, compact — the canonical form (D6)
 }
+
+namespace {
+
+// "[pid 4242 bash as claude]" — attribution tag for human alert lines (D30/D31).
+std::string attribution_tag(const Alert &a) {
+  if (a.pid <= 0)
+    return "";
+  std::string tag = " [pid " + std::to_string(a.pid);
+  if (!a.proc.empty())
+    tag += " " + a.proc;
+  if (!a.agent.empty())
+    tag += " as " + a.agent;
+  return tag + "]";
+}
+
+} // namespace
 
 void emit_output(const std::vector<Alert> &alerts, const Score &score, const std::string &session,
                  bool json_mode) {
@@ -36,7 +58,8 @@ void emit_output(const std::vector<Alert> &alerts, const Score &score, const std
     return;
   }
   for (const auto &a : alerts) {
-    std::cerr << "[" << a.severity << "] " << a.rule << "  " << a.detail << "\n"
+    std::cerr << "[" << a.severity << "] " << a.rule << "  " << a.detail << attribution_tag(a)
+              << "\n"
               << "       " << a.why << "\n";
   }
   std::cerr << score_line(score, session) << "\n";
