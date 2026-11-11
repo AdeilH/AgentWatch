@@ -182,3 +182,14 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   moment it is consumed — the strace-style view; alerts still print on
   top. `make watch` gained comma-separated multi-select and passes
   `--verbose` by default.
+- **D29 Passwordless eBPF investigated and deferred for v1.0.** The spec's
+  `setcap cap_bpf,cap_perfmon+ep` path (§12.6) does not work on Ubuntu
+  24.04 (kernel 6.8.0-147, `perf_event_paranoid=4`): loading succeeds but
+  perf-event attach is refused for every file-capability combination
+  tried (cap_perfmon, +cap_sys_admin, root-owned binary, paranoid=1) —
+  this kernel's SAUCE patch gates tracepoint/kprobe attach behind
+  credentials file caps cannot provide. A targeted
+  `sudoers.d` NOPASSWD whitelist for `aw kernel` was tested and works,
+  but per user decision v1.0 keeps the plain password prompt; the
+  sudoers line is documented here for when they opt in:
+  `adeel ALL=(root) NOPASSWD: /home/adeel/agentwatch/core/build/aw kernel *`

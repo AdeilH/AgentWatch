@@ -200,7 +200,10 @@ by MIT-licensed loaders of GPL BPF programs.
   transcript-side until §14.2 resolution lands.
 - **Metadata-only sensing** — content-based detections (secret *values* in flight) are out of
   scope for the sensor by design.
-- **Privilege requirement**: root or `cap_bpf,cap_perfmon`; no unprivileged eBPF on stock kernels.
+- **Privilege requirement**: root (sudo password) — v1.0 keeps the
+  interactive prompt. Note: on Ubuntu 24.04 the `setcap cap_bpf,...` route
+  does not unlock tracepoint attach (kernel SAUCE patch; D29) — the
+  documented passwordless path is a targeted sudoers whitelist, opt-in only.
 - **Transcripts remain the harness's self-report** — the kernel path closes that gap; divergence
   detection (§14.2) will make the two paths check each other.
 
