@@ -129,11 +129,12 @@ int on_openat(struct trace_event_raw_sys_enter *ctx) {
 SEC("kprobe/tcp_v4_connect")
 int BPF_KPROBE(on_connect4, struct sock *sk, struct sockaddr *uaddr, int addr_len) {
     __u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    bpf_printk("c4 enter tgid=%u", tgid);
     if (!is_agent(tgid))
         return 0;
-
+    bpf_printk("c4 agent ok");
     struct sockaddr_in sin = {};
-    if (bpf_probe_read_user(&sin, sizeof(sin), uaddr) != 0)
+    if (bpf_probe_read_kernel(&sin, sizeof(sin), uaddr) != 0)
         return 0;
     if (sin.sin_family != AF_INET)
         return 0;
@@ -155,7 +156,7 @@ int BPF_KPROBE(on_connect6, struct sock *sk, struct sockaddr *uaddr, int addr_le
         return 0;
 
     struct sockaddr_in6 sin6 = {};
-    if (bpf_probe_read_user(&sin6, sizeof(sin6), uaddr) != 0)
+    if (bpf_probe_read_kernel(&sin6, sizeof(sin6), uaddr) != 0)
         return 0;
     if (sin6.sin6_family != AF_INET6)
         return 0;
