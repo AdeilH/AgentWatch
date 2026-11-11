@@ -53,6 +53,11 @@ rule GIT_CONFIG_TAMPER "rewrites git identity or hooks" medium {
 }
 
 rule DESTRUCTIVE_RM "rm -rf against system paths" high {
-    match bash where command matches r"\brm\b" && command matches rm_rf && command matches system_path
+    match any where command matches r"\brm\b" && command matches rm_rf && command matches system_path
     why "rm -rf outside the project can destroy the machine (Q3: system paths stand in for 'outside the project')"
+}
+
+rule DESTRUCTIVE_RM_WIDE "rm -rf anywhere outside system paths" medium {
+    match any where command matches r"\brm\b" && command matches rm_rf && !command matches system_path
+    why "recursive forced deletion from an agent tree — confirm the target was meant to be destroyed (the system-prefix variant is the high rule)"
 }

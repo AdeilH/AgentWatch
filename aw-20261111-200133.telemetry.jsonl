@@ -708,3 +708,178 @@
 {"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/1e/tmp_obj_tElmZ5","pid":66529,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
 {"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/b0/tmp_obj_JE2oPx","pid":66529,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
 {"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/f0/tmp_obj_iBBp4p","pid":66529,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/85/tmp_obj_9R0YMJ","pid":66529,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"command":"git commit -q -m D38: gate openat events on syscall success (sys_exit_openat ret check) — failed ENOENT lookups no longer fire SECRETS_FILE_READ; FP reproduced and true positive verified live","kind":"event","path":"/usr/bin/git","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427462}
+{"content":"","kind":"event","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/index.lock","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/56/tmp_obj_JEiFdD","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/6b/tmp_obj_YsD53F","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/a4/tmp_obj_ZqdYp3","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/COMMIT_EDITMSG","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/83/tmp_obj_C4lu1D","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/HEAD.lock","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/refs/heads/master.lock","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/logs/HEAD","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/logs/refs/heads/master","pid":66532,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"command":"/usr/lib/git-core/git maintenance run --auto --quiet","kind":"event","path":"/usr/lib/git-core/git","pid":66537,"proc":"git","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427462}
+{"content":"","kind":"event","pid":66537,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/agentwatch/.git/objects/maintenance.lock","pid":66537,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"command":"git log --oneline -1","kind":"event","path":"/usr/bin/git","pid":66538,"proc":"git","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427462}
+{"content":"","kind":"event","pid":66538,"proc":"git","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/tmp/zcode-af037eea-e89e-41fc-a5fa-8537d08038ec-cwd","pid":66394,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"network","ts":1794427462,"url":"163.181.219.165:443"}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427462}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427463}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427465}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427467}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/rollout/model-io-sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427477}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427482}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427602}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/v2/runtime/provider/linux-x86_64/3.18.0/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin.json.lock/owner-3303-1794427723810-knewsstn4t.json","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427723}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427724}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427724}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427724}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427724}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427724}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"network","ts":1794427724,"url":"43.109.76.204:443"}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427725}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427727}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427744}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/rollout/model-io-sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/tmp/zcode-bash-XSWgwA/sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a/call_98aa7b816bdb4d33b7e4ee01-stdout.log","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"/bin/bash -c . '/home/adeel/.zcode/cli/exec/shell-snapshots/snapshot-bash-1794427250975-tsyrd7.sh' 2>/dev/null || true\n. '/home/adeel/.zcode/cli/exec/bash-startup/sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a/embedded-search-startup-8ad708bc5e049b3d.sh'\necho \"=== aw session ===\"; pgrep -af \"aw kernel\" | grep -v pgrep | head -2 || echo none\necho \"=== shipper ===\"; pgrep -f \"[a]wpy ship\" | head -3 || echo none\necho \"=== newest telemetry file ===\"; ls -lt aw-*.telemetry.jsonl 2>/dev/null | head -2\nF=$(ls -t aw-*.t","kind":"event","path":"/bin/bash","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72363,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72366,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72369,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72372,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72375,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":72378,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72379,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72379,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72381,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"head -2","kind":"event","path":"/usr/bin/head","pid":72382,"proc":"head","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"pgrep -af aw kernel","kind":"event","path":"/usr/bin/pgrep","pid":72380,"proc":"pgrep","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"/home/adeel/.zcode/server/releases/3.18.0-linux-x64-677045c6ddfc/runtime/tools/ugrep/ugrep -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg","kind":"event","path":"/home/adeel/.zcode/server/releases/3.18.0-linux-x64-677045c6ddfc/runtime/tools/ugrep/ugrep","pid":72383,"proc":"ugrep","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"head -3","kind":"event","path":"/usr/bin/head","pid":72385,"proc":"head","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"pgrep -f [a]wpy ship","kind":"event","path":"/usr/bin/pgrep","pid":72384,"proc":"pgrep","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72386,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"head -2","kind":"event","path":"/usr/bin/head","pid":72387,"proc":"head","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"ls -lt aw-20261111-174518.telemetry.jsonl aw-20261111-174810.telemetry.jsonl aw-20261111-175113.telemetry.jsonl aw-20261111-194520.telemetry.jsonl aw-20261111-200133.telemetry.jsonl","kind":"event","path":"/usr/bin/ls","pid":72386,"proc":"ls","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"content":"","kind":"event","path":"/dev/null","pid":72389,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427748}
+{"command":"head -1","kind":"event","path":"/usr/bin/head","pid":72390,"proc":"head","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"ls -t aw-20261111-174518.telemetry.jsonl aw-20261111-174810.telemetry.jsonl aw-20261111-175113.telemetry.jsonl aw-20261111-194520.telemetry.jsonl aw-20261111-200133.telemetry.jsonl","kind":"event","path":"/usr/bin/ls","pid":72389,"proc":"ls","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"wc -l","kind":"event","path":"/usr/bin/wc","pid":72392,"proc":"wc","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"date -r aw-20261111-200133.telemetry.jsonl +%H:%M:%S","kind":"event","path":"/usr/bin/date","pid":72393,"proc":"date","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"date +%H:%M:%S","kind":"event","path":"/usr/bin/date","pid":72394,"proc":"date","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"sleep 4","kind":"event","path":"/usr/bin/sleep","pid":72395,"proc":"sleep","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427748}
+{"command":"wc -l","kind":"event","path":"/usr/bin/wc","pid":72492,"proc":"wc","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427752}
+{"command":"date -r aw-20261111-200133.telemetry.jsonl +%H:%M:%S","kind":"event","path":"/usr/bin/date","pid":72493,"proc":"date","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427752}
+{"command":"python3 -c import json,sys; print(json.load(sys.stdin).get('count'))","kind":"event","path":"/usr/bin/python3","pid":72495,"proc":"python3","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427752}
+{"command":"curl -s -H Content-Type: application/json localhost:9200/aw-*/_count -d {\"query\": {\"range\": {\"@timestamp\": {\"gte\": \"now-5m\"}}}}","kind":"event","path":"/usr/bin/curl","pid":72494,"proc":"curl","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427752}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":72494,"proc":"curl","session":"3303-13630","source":"kernel","tool":"network","ts":1794427752,"url":"0:0:0:0:0:0:0:1:9200"}
+{"detail":"0:0:0:0:0:0:0:1:9200 (kernel)","event_ts":1794427752,"kind":"alert","pid":72494,"proc":"curl","rule":"UNLOGGED_EGRESS_PORT","session":"3303-13630","severity":"medium","summary":"agent dials a non-standard remote port","tool":"network","ts":1794427752,"why":"kernel truth shows the agent reaching a port no transcript action explains"}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427752}
+{"content":"","kind":"event","path":"/dev/null","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427752}
+{"command":"/home/adeel/.zcode/server/releases/3.18.0-linux-x64-677045c6ddfc/runtime/tools/ugrep/ugrep -G --ignore-files --hidden -I --exclude-dir=.git --exclude-dir=.svn --exclude-dir=.hg","kind":"event","path":"/home/adeel/.zcode/server/releases/3.18.0-linux-x64-677045c6ddfc/runtime/tools/ugrep/ugrep","pid":72496,"proc":"ugrep","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427752}
+{"content":"","kind":"event","path":"/tmp/zcode-d7e1dc96-80a2-4271-beea-c0eadd6d1111-cwd","pid":72360,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427752}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427752}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427753}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"network","ts":1794427753,"url":"43.109.76.204:443"}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427754}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427757}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/v2/runtime/provider/linux-x86_64/3.18.0/endpoint-78d7c3bef4024722642626fe3669a799/zcode-builtin.json.lock/owner-3303-1794427770088-i3ennj06nxh.json","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427770}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427782}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427791}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/rollout/model-io-sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427794}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/tmp/zcode-bash-XSWgwA/sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a/call_e650c9cdede94a2da517982c-stdout.log","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"/bin/bash -c . '/home/adeel/.zcode/cli/exec/shell-snapshots/snapshot-bash-1794427250975-tsyrd7.sh' 2>/dev/null || true\n. '/home/adeel/.zcode/cli/exec/bash-startup/sess_c3220ba8-cc9a-445a-ad4d-8b0d5a2c8f9a/embedded-search-startup-8ad708bc5e049b3d.sh'\ngrep -n -B2 -A6 \"DESTRUCTIVE_RM\" rules/core.aw\n__zcode_status=$?\nif [ \"$__zcode_status\" -eq 0 ]; then pwd -P > '/tmp/zcode-00d113e3-a30a-4d9e-8b83-83d8efda1d90-cwd'; fi\nexit \"$__zcode_status\"","kind":"event","path":"/bin/bash","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/home/adeel/.zcode/cli/log/zcode-2026-11-11.jsonl","pid":3303,"proc":"zcode-cli","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73359,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73362,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73365,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73368,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73371,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"command":"base64 -d","kind":"event","path":"/usr/bin/base64","pid":73374,"proc":"base64","session":"3303-13630","source":"kernel","tool":"exec","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73356,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
+{"content":"","kind":"event","path":"/dev/null","pid":73375,"proc":"bash","session":"3303-13630","source":"kernel","tool":"file_edit","ts":1794427796}
