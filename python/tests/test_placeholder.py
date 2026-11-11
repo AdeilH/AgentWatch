@@ -4,4 +4,5 @@ import awpy
 
 
 def test_version_reads_shared_file() -> None:
-    assert awpy.__version__ == "0.1.0"
+    version_file = awpy.Path(__file__).resolve().parent.parent.parent / "VERSION"
+    assert awpy.__version__ == version_file.read_text(encoding="utf-8").strip()
