@@ -114,3 +114,9 @@ code, resolved pragmatically and listed here — never silently):
   pattern — port config is data, not code. Real agents speak TLS to their
   APIs; plaintext payload inspection of those needs the §14.3 local-proxy
   approach (cert trust), not the sensor.
+- **D24 The exfil test path is now fully self-contained on the machine.**
+  The collector moved into the repo (`tools/collector.py`) and
+  `demo/kernel/exfil-demo.sh` (Makefile: `make exfil-demo`) runs
+  collector + sensor + agent in one command on the VM itself — no host
+  side, no SSH tunnel. The earlier host-tunnel variant remains in the
+  host workspace but is unused.

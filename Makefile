@@ -8,7 +8,7 @@
 #   make check   — validate the shipped ruleset
 #   make demo    — the end-to-end story (see demo/DEMO.md)
 
-.PHONY: build fmt lint test check eval demo demo-kernel e2e-kernel
+.PHONY: build fmt lint test check eval demo demo-kernel exfil-demo e2e-kernel
 
 # awpy resolves its imports relative to the repo, and pytest/ruff live in
 # the project venv — put both on PATH for every Python target below.
@@ -50,6 +50,11 @@ demo:
 # HOME is pointed at demo/kernel/fakehome so nothing real is touched (D5).
 demo-kernel:
 	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh
+
+# Full exfil demo, one command, all on this machine (D24): collector +
+# kernel sensor + agent; prints alerts and the captured payload.
+exfil-demo:
+	sudo bash demo/kernel/exfil-demo.sh
 
 # Root-gated e2e assertion (§12.9): runs demo/kernel/e2e.sh only when
 # AGENTWATCH_KERNEL_E2E=1; otherwise prints "skipped: no CAP_BPF" and exits 0.

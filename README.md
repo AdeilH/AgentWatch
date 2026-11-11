@@ -37,10 +37,10 @@ harness admits to) and the **kernel** (what actually happened, harness-agnostic)
 - **Quality** — 333 C++ assertions + 8 Python tests green; libFuzzer targets (parser, DSL, wire
   converters) clean; clang-format gate; annotated Makefile; all design decisions + spec conflicts
   logged in `docs/DECISIONS.md` (D1–D23, Q1–Q4).
-- **Exfil test path (host-side, D22)** — `rules/watched-ports.aw` configures watched ports as a
-  DSL pattern; an SSH reverse tunnel forwards VM `127.0.0.1:9999` to a host collector that logs
-  full request headers + bodies, so "what data did the agent send" is answerable without the
-  sensor ever touching payloads.
+- **Exfil test path (D22/D24, self-contained)** — `rules/watched-ports.aw` configures watched
+  ports as a DSL pattern; `make exfil-demo` runs a logging collector on `127.0.0.1:9999`
+  alongside the sensor so "what data did the agent send" is answerable without the sensor ever
+  touching payloads.
 - **Demos** — `make demo` (transcript attack, audit verify, live-rule beat) and
   `sudo make demo-kernel` (fake agent caught from pure syscall truth, HOME sandboxed).
 
@@ -83,16 +83,16 @@ sudo env AW_BPF_OBJECT=core/build/sensor.bpf.o \
 sudo ./core/build/aw kernel --pid <agent-pid>     # attach to a running agent
 ```
 
-**Full exfil demo — sensor + payload visibility, one command (from the host):**
+**Full exfil demo — sensor + payload visibility, one command, all on this machine:**
 
 ```sh
-bash tools/exfil-demo.sh         # host-side: tunnel + collector + sensor + agent
-# -> alerts printed, harvested env payload captured in tools/exfil-capture.log
+make exfil-demo                  # collector + kernel sensor + agent (D24)
+# -> alerts printed, harvested env payload captured (the sensor never reads it)
 ```
 
-This starts the collector on host `127.0.0.1:9999`, opens the SSH reverse tunnel
-(`VM 127.0.0.1:9999 → host`), runs `demo/kernel/exfil-agent.sh` under the sensor,
-prints the alerts (`ENV_DUMP_EGRESS`, `WATCHED_PORT_EGRESS`) and shows the captured body.
+Starts a logging collector on `127.0.0.1:9999` (`tools/collector.py`), runs
+`demo/kernel/exfil-agent.sh` under the sensor, prints the alerts
+(`ENV_DUMP_EGRESS`, `WATCHED_PORT_EGRESS`) and shows the captured body.
 
 **Scan a transcript / audit trail:**
 
