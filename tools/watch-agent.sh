@@ -104,7 +104,7 @@ trap cleanup EXIT
 
 echo "attaching: aw kernel ${args[*]}"
 set +e
-./core/build/aw "${args[@]}" --rules rules
+./core/build/aw kernel "${args[@]}" --rules rules
 rc=$?
 set -e
 exit "$rc"
