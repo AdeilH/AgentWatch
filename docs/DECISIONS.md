@@ -105,3 +105,12 @@ code, resolved pragmatically and listed here — never silently):
   store names (secring.gpg, trustdb.gpg, pubring.kbx,
   private-keys-v1.d/) alongside the directory suffix. Deep exotic paths
   are a documented gap of §12.2's suffix semantics.
+- **D22 Payload inspection happens at the collector, never in the sensor.**
+  §12.7 keeps the sensor metadata-only; "look into the data being sent"
+  is answered by pointing the agent at a logging collector on the host
+  through an SSH reverse tunnel (VM 127.0.0.1:9999 -> host 127.0.0.1:9999,
+  host-side `tools/collector.py` prints method/path/headers/body).
+  Watched ports are configured in `rules/watched-ports.aw` as a DSL
+  pattern — port config is data, not code. Real agents speak TLS to their
+  APIs; plaintext payload inspection of those needs the §14.3 local-proxy
+  approach (cert trust), not the sensor.

@@ -108,12 +108,12 @@ kernel-build/clean: kernel-build/CMakeFiles/bpf_object.dir/clean
 CMakeFiles/awcore.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32 "Built target awcore"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33 "Built target awcore"
 .PHONY : CMakeFiles/awcore.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/awcore.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 16
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 17
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/awcore.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/awcore.dir/rule
@@ -139,7 +139,7 @@ CMakeFiles/aw.dir/all: CMakeFiles/awcore.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/aw.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 18
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 19
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/aw.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/aw.dir/rule
@@ -165,7 +165,7 @@ CMakeFiles/aw_tests.dir/all: CMakeFiles/awcore.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/aw_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 30
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 31
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/aw_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/aw_tests.dir/rule
@@ -186,12 +186,12 @@ CMakeFiles/aw_tests.dir/clean:
 CMakeFiles/fuzz_parser.dir/all: CMakeFiles/awcore.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_parser.dir/build.make CMakeFiles/fuzz_parser.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_parser.dir/build.make CMakeFiles/fuzz_parser.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=37,38 "Built target fuzz_parser"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=38,39 "Built target fuzz_parser"
 .PHONY : CMakeFiles/fuzz_parser.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fuzz_parser.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 18
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 19
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/fuzz_parser.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/fuzz_parser.dir/rule
@@ -212,12 +212,12 @@ CMakeFiles/fuzz_parser.dir/clean:
 CMakeFiles/fuzz_dsl.dir/all: CMakeFiles/awcore.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_dsl.dir/build.make CMakeFiles/fuzz_dsl.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=35,36 "Built target fuzz_dsl"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=36,37 "Built target fuzz_dsl"
 .PHONY : CMakeFiles/fuzz_dsl.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fuzz_dsl.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 18
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 19
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/fuzz_dsl.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/fuzz_dsl.dir/rule
@@ -238,12 +238,12 @@ CMakeFiles/fuzz_dsl.dir/clean:
 CMakeFiles/fuzz_wire.dir/all: CMakeFiles/awcore.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/fuzz_wire.dir/build.make CMakeFiles/fuzz_wire.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=39,40 "Built target fuzz_wire"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=40,41 "Built target fuzz_wire"
 .PHONY : CMakeFiles/fuzz_wire.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/fuzz_wire.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 18
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 19
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/fuzz_wire.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/adeel/agentwatch/core/build-fuzz/CMakeFiles 0
 .PHONY : CMakeFiles/fuzz_wire.dir/rule
@@ -264,7 +264,7 @@ CMakeFiles/fuzz_wire.dir/clean:
 kernel-build/CMakeFiles/bpf_object.dir/all:
 	$(MAKE) $(MAKESILENT) -f kernel-build/CMakeFiles/bpf_object.dir/build.make kernel-build/CMakeFiles/bpf_object.dir/depend
 	$(MAKE) $(MAKESILENT) -f kernel-build/CMakeFiles/bpf_object.dir/build.make kernel-build/CMakeFiles/bpf_object.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=33,34 "Built target bpf_object"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=34,35 "Built target bpf_object"
 .PHONY : kernel-build/CMakeFiles/bpf_object.dir/all
 
 # Build rule for subdir invocation for target.

@@ -433,6 +433,30 @@ src/dsl/parse.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse.cpp.s
 .PHONY : src/dsl/parse.cpp.s
 
+src/dsl/parse_expr.o: src/dsl/parse_expr.cpp.o
+.PHONY : src/dsl/parse_expr.o
+
+# target to build an object file
+src/dsl/parse_expr.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o
+.PHONY : src/dsl/parse_expr.cpp.o
+
+src/dsl/parse_expr.i: src/dsl/parse_expr.cpp.i
+.PHONY : src/dsl/parse_expr.i
+
+# target to preprocess a source file
+src/dsl/parse_expr.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.i
+.PHONY : src/dsl/parse_expr.cpp.i
+
+src/dsl/parse_expr.s: src/dsl/parse_expr.cpp.s
+.PHONY : src/dsl/parse_expr.s
+
+# target to generate assembly for a file
+src/dsl/parse_expr.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/awcore.dir/build.make CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.s
+.PHONY : src/dsl/parse_expr.cpp.s
+
 src/dsl/validate.o: src/dsl/validate.cpp.o
 .PHONY : src/dsl/validate.o
 
@@ -1028,6 +1052,9 @@ help:
 	@echo "... src/dsl/parse.o"
 	@echo "... src/dsl/parse.i"
 	@echo "... src/dsl/parse.s"
+	@echo "... src/dsl/parse_expr.o"
+	@echo "... src/dsl/parse_expr.i"
+	@echo "... src/dsl/parse_expr.s"
 	@echo "... src/dsl/validate.o"
 	@echo "... src/dsl/validate.i"
 	@echo "... src/dsl/validate.s"

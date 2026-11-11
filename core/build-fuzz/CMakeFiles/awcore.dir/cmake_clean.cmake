@@ -11,6 +11,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o.d"
   "CMakeFiles/awcore.dir/src/dsl/parse.cpp.o"
   "CMakeFiles/awcore.dir/src/dsl/parse.cpp.o.d"
+  "CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o"
+  "CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o.d"
   "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o"
   "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o.d"
   "CMakeFiles/awcore.dir/src/engine.cpp.o"

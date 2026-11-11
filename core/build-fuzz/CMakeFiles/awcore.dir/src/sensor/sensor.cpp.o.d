@@ -414,4 +414,5 @@ CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o: \
   /home/adeel/agentwatch/core/src/sensor/raw_to_event.hpp \
   /home/adeel/agentwatch/core/src/report.hpp \
   /home/adeel/agentwatch/core/src/score.hpp \
+  /home/adeel/agentwatch/core/src/sensor/sensitive.hpp \
   /home/adeel/agentwatch/core/src/sensor/wire.hpp

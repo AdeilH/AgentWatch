@@ -195,10 +195,24 @@ CMakeFiles/awcore.dir/src/dsl/parse.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/parse.cpp.s"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/parse.cpp -o CMakeFiles/awcore.dir/src/dsl/parse.cpp.s
 
+CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o: CMakeFiles/awcore.dir/flags.make
+CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o: /home/adeel/agentwatch/core/src/dsl/parse_expr.cpp
+CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o -c /home/adeel/agentwatch/core/src/dsl/parse_expr.cpp
+
+CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.i"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/adeel/agentwatch/core/src/dsl/parse_expr.cpp > CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.i
+
+CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.s"
+	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/adeel/agentwatch/core/src/dsl/parse_expr.cpp -o CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.s
+
 CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: /home/adeel/agentwatch/core/src/dsl/validate.cpp
 CMakeFiles/awcore.dir/src/dsl/validate.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/awcore.dir/src/dsl/validate.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/awcore.dir/src/dsl/validate.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/dsl/validate.cpp.o -MF CMakeFiles/awcore.dir/src/dsl/validate.cpp.o.d -o CMakeFiles/awcore.dir/src/dsl/validate.cpp.o -c /home/adeel/agentwatch/core/src/dsl/validate.cpp
 
 CMakeFiles/awcore.dir/src/dsl/validate.cpp.i: cmake_force
@@ -212,7 +226,7 @@ CMakeFiles/awcore.dir/src/dsl/validate.cpp.s: cmake_force
 CMakeFiles/awcore.dir/src/report.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/report.cpp.o: /home/adeel/agentwatch/core/src/report.cpp
 CMakeFiles/awcore.dir/src/report.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/awcore.dir/src/report.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/awcore.dir/src/report.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/report.cpp.o -MF CMakeFiles/awcore.dir/src/report.cpp.o.d -o CMakeFiles/awcore.dir/src/report.cpp.o -c /home/adeel/agentwatch/core/src/report.cpp
 
 CMakeFiles/awcore.dir/src/report.cpp.i: cmake_force
@@ -226,7 +240,7 @@ CMakeFiles/awcore.dir/src/report.cpp.s: cmake_force
 CMakeFiles/awcore.dir/src/score.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/score.cpp.o: /home/adeel/agentwatch/core/src/score.cpp
 CMakeFiles/awcore.dir/src/score.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/awcore.dir/src/score.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/awcore.dir/src/score.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/score.cpp.o -MF CMakeFiles/awcore.dir/src/score.cpp.o.d -o CMakeFiles/awcore.dir/src/score.cpp.o -c /home/adeel/agentwatch/core/src/score.cpp
 
 CMakeFiles/awcore.dir/src/score.cpp.i: cmake_force
@@ -240,7 +254,7 @@ CMakeFiles/awcore.dir/src/score.cpp.s: cmake_force
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: /home/adeel/agentwatch/core/vendor/sha256.cpp
 CMakeFiles/awcore.dir/vendor/sha256.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/awcore.dir/vendor/sha256.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/vendor/sha256.cpp.o -MF CMakeFiles/awcore.dir/vendor/sha256.cpp.o.d -o CMakeFiles/awcore.dir/vendor/sha256.cpp.o -c /home/adeel/agentwatch/core/vendor/sha256.cpp
 
 CMakeFiles/awcore.dir/vendor/sha256.cpp.i: cmake_force
@@ -254,7 +268,7 @@ CMakeFiles/awcore.dir/vendor/sha256.cpp.s: cmake_force
 CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o: /home/adeel/agentwatch/core/src/sensor/sensor.cpp
 CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o -MF CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o.d -o CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o -c /home/adeel/agentwatch/core/src/sensor/sensor.cpp
 
 CMakeFiles/awcore.dir/src/sensor/sensor.cpp.i: cmake_force
@@ -268,7 +282,7 @@ CMakeFiles/awcore.dir/src/sensor/sensor.cpp.s: cmake_force
 CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o: CMakeFiles/awcore.dir/flags.make
 CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o: /home/adeel/agentwatch/core/src/sensor/raw_to_event.cpp
 CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o: CMakeFiles/awcore.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o"
 	/usr/bin/clang++-18 $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o -MF CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o.d -o CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o -c /home/adeel/agentwatch/core/src/sensor/raw_to_event.cpp
 
 CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.i: cmake_force
@@ -290,6 +304,7 @@ awcore_OBJECTS = \
 "CMakeFiles/awcore.dir/src/dsl/eval.cpp.o" \
 "CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o" \
 "CMakeFiles/awcore.dir/src/dsl/parse.cpp.o" \
+"CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o" \
 "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o" \
 "CMakeFiles/awcore.dir/src/report.cpp.o" \
 "CMakeFiles/awcore.dir/src/score.cpp.o" \
@@ -309,6 +324,7 @@ libawcore.a: CMakeFiles/awcore.dir/src/dsl/ast.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/dsl/eval.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/dsl/parse.cpp.o
+libawcore.a: CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/dsl/validate.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/report.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/score.cpp.o
@@ -317,7 +333,7 @@ libawcore.a: CMakeFiles/awcore.dir/src/sensor/sensor.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/src/sensor/raw_to_event.cpp.o
 libawcore.a: CMakeFiles/awcore.dir/build.make
 libawcore.a: CMakeFiles/awcore.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Linking CXX static library libawcore.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/adeel/agentwatch/core/build-fuzz/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Linking CXX static library libawcore.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/awcore.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/awcore.dir/link.txt --verbose=$(VERBOSE)
 

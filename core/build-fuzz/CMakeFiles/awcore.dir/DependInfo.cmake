@@ -14,6 +14,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/adeel/agentwatch/core/src/dsl/eval.cpp" "CMakeFiles/awcore.dir/src/dsl/eval.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/dsl/eval.cpp.o.d"
   "/home/adeel/agentwatch/core/src/dsl/lexer.cpp" "CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/dsl/lexer.cpp.o.d"
   "/home/adeel/agentwatch/core/src/dsl/parse.cpp" "CMakeFiles/awcore.dir/src/dsl/parse.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/dsl/parse.cpp.o.d"
+  "/home/adeel/agentwatch/core/src/dsl/parse_expr.cpp" "CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o.d"
   "/home/adeel/agentwatch/core/src/dsl/validate.cpp" "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o.d"
   "/home/adeel/agentwatch/core/src/engine.cpp" "CMakeFiles/awcore.dir/src/engine.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/engine.cpp.o.d"
   "/home/adeel/agentwatch/core/src/event.cpp" "CMakeFiles/awcore.dir/src/event.cpp.o" "gcc" "CMakeFiles/awcore.dir/src/event.cpp.o.d"

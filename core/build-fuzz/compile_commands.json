@@ -55,6 +55,12 @@
 },
 {
   "directory": "/home/adeel/agentwatch/core/build-fuzz",
+  "command": "/usr/bin/clang++-18 -DAW_HAVE_KERNEL=1 -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti -o CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o -c /home/adeel/agentwatch/core/src/dsl/parse_expr.cpp",
+  "file": "/home/adeel/agentwatch/core/src/dsl/parse_expr.cpp",
+  "output": "CMakeFiles/awcore.dir/src/dsl/parse_expr.cpp.o"
+},
+{
+  "directory": "/home/adeel/agentwatch/core/build-fuzz",
   "command": "/usr/bin/clang++-18 -DAW_HAVE_KERNEL=1 -I/home/adeel/agentwatch/core/src -I/home/adeel/agentwatch/core/build-fuzz -isystem /home/adeel/agentwatch/core/vendor -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fno-rtti -o CMakeFiles/awcore.dir/src/dsl/validate.cpp.o -c /home/adeel/agentwatch/core/src/dsl/validate.cpp",
   "file": "/home/adeel/agentwatch/core/src/dsl/validate.cpp",
   "output": "CMakeFiles/awcore.dir/src/dsl/validate.cpp.o"
