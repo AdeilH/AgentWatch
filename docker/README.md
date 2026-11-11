@@ -50,8 +50,15 @@ idempotent, so re-running is safe.
 |---|---|---|---|
 | `AGENTWATCH_ES_URL` | Elasticsearch | — | e.g. `http://localhost:9200` |
 | `AGENTWATCH_ES_INDEX` | Elasticsearch | `aw` | index prefix (`aw-YYYY.MM.DD`) |
+| `AGENTWATCH_ES_USER` / `AGENTWATCH_ES_PASSWORD` | Elasticsearch | — | basic auth (unset = anonymous, dev default) |
 | `AGENTWATCH_CH_URL` | ClickHouse | — | e.g. `http://localhost:8123` |
 | `AGENTWATCH_CH_DB` | ClickHouse | `agentwatch` | database (table: `events`) |
+| `AGENTWATCH_CH_USER` / `AGENTWATCH_CH_PASSWORD` | ClickHouse | `default` / — | basic auth (the official image requires a password unless configured anonymous) |
+
+Credentials are read from the environment only — never CLI flags, which leak
+through `/proc/<pid>/cmdline` (D34). If your stack was started with
+`CLICKHOUSE_PASSWORD`, export `AGENTWATCH_CH_PASSWORD` to the same value and
+the shipper authenticates.
 
 `make watch` picks these up automatically: when either URL is set it spawns the
 shipper alongside the sensor and stops it on exit. Every record carries

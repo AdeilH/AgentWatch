@@ -14,6 +14,7 @@ ClickHouse parity ships today; a CH frontend is deliberately deferred.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import time
@@ -92,12 +93,18 @@ def parse_line(line: str) -> dict | None:
     return record if isinstance(record, dict) and isinstance(record.get("kind"), str) else None
 
 
-def http_post(url: str, body: str, content_type: str, timeout: float = 5.0) -> str:
-    req = urllib.request.Request(
-        url, data=body.encode("utf-8"), headers={"Content-Type": content_type}, method="POST"
-    )
+def http_post(url: str, body: str, headers: dict[str, str], timeout: float = 5.0) -> str:
+    req = urllib.request.Request(url, data=body.encode("utf-8"), headers=headers, method="POST")
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
+
+
+def basic_auth(credentials: tuple[str, str] | None) -> dict[str, str]:
+    """Authorization header for a (user, password) pair; empty when unset (D34)."""
+    if not credentials or not credentials[0]:
+        return {}
+    token = base64.b64encode(f"{credentials[0]}:{credentials[1]}".encode()).decode("ascii")
+    return {"Authorization": f"Basic {token}"}
 
 
 class Sink(Protocol):
@@ -149,21 +156,24 @@ def ch_row(record: dict) -> dict:
 class ElasticsearchSink:
     """Bulk-indexes into {index}-YYYY.MM.DD; installs the mapping template once."""
 
-    def __init__(self, url: str, index: str = "aw") -> None:
+    def __init__(
+        self, url: str, index: str = "aw", credentials: tuple[str, str] | None = None
+    ) -> None:
         self.url = url.rstrip("/")
         self.index = index
+        self.auth = basic_auth(credentials)
 
     def start(self) -> None:
         http_post(
             f"{self.url}/_index_template/agentwatch",
             json.dumps(ES_TEMPLATE),
-            "application/json",
+            {"Content-Type": "application/json", **self.auth},
         )
 
     def send(self, records: list[dict]) -> None:
         day = datetime.now(UTC).strftime("%Y.%m.%d")
         body = es_bulk_body(records, f"{self.index}-{day}")
-        http_post(f"{self.url}/_bulk", body, "application/x-ndjson")
+        http_post(f"{self.url}/_bulk", body, {"Content-Type": "application/x-ndjson", **self.auth})
 
     def stop(self) -> None:
         return None
@@ -172,14 +182,21 @@ class ElasticsearchSink:
 class ClickHouseSink:
     """JSONEachRow inserts into a wide MergeTree table (no CH frontend yet)."""
 
-    def __init__(self, url: str, database: str = "agentwatch", table: str = "events") -> None:
+    def __init__(
+        self,
+        url: str,
+        database: str = "agentwatch",
+        table: str = "events",
+        credentials: tuple[str, str] | None = None,
+    ) -> None:
         self.url = url.rstrip("/")
         self.database = database
         self.table = table
+        self.auth = basic_auth(credentials)
 
     def _query(self, query: str, body: str = "") -> str:
         url = f"{self.url}/?query={urllib.parse.quote(query)}"
-        return http_post(url, body, "text/plain")
+        return http_post(url, body, {"Content-Type": "text/plain", **self.auth})
 
     def start(self) -> None:
         self._query(f"CREATE DATABASE IF NOT EXISTS {self.database}")
@@ -204,6 +221,12 @@ class ShipConfig:
     ch_table: str = "events"
     batch_size: int = 50
     follow: bool = True
+    # D34: credentials come from env (AGENTWATCH_ES_USER/_PASSWORD,
+    # AGENTWATCH_CH_USER/_PASSWORD) — never CLI flags, which leak via /proc.
+    es_user: str = ""
+    es_password: str = ""
+    ch_user: str = ""
+    ch_password: str = ""
 
 
 def build_sinks(config: ShipConfig, environ: Mapping[str, str] | None = None) -> list[Sink]:
@@ -213,11 +236,19 @@ def build_sinks(config: ShipConfig, environ: Mapping[str, str] | None = None) ->
     es_url = config.elasticsearch or env.get("AGENTWATCH_ES_URL")
     if es_url:
         es_index = config.es_index or env.get("AGENTWATCH_ES_INDEX", "aw")
-        sinks.append(ElasticsearchSink(es_url, es_index))
+        es_creds = (
+            config.es_user or env.get("AGENTWATCH_ES_USER", ""),
+            config.es_password or env.get("AGENTWATCH_ES_PASSWORD", ""),
+        )
+        sinks.append(ElasticsearchSink(es_url, es_index, es_creds if es_creds[0] else None))
     ch_url = config.clickhouse or env.get("AGENTWATCH_CH_URL")
     if ch_url:
         db = config.ch_database or env.get("AGENTWATCH_CH_DB", "agentwatch")
-        sinks.append(ClickHouseSink(ch_url, db, config.ch_table))
+        ch_creds = (
+            config.ch_user or env.get("AGENTWATCH_CH_USER", "default"),
+            config.ch_password or env.get("AGENTWATCH_CH_PASSWORD", ""),
+        )
+        sinks.append(ClickHouseSink(ch_url, db, config.ch_table, ch_creds if ch_creds[0] else None))
     if not sinks:
         raise SystemExit(
             "ship: no sink configured — pass --elasticsearch/--clickhouse or set "

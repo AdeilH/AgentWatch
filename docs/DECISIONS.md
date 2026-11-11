@@ -240,3 +240,13 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   column for the full record; a ClickHouse frontend is deliberately deferred.
   Security-off is acceptable because the stack binds localhost of a dev
   machine — docker/README.md says never to expose those ports.
+- **D34 Sink credentials come from the environment, never CLI flags.** Real
+  ClickHouse/ES deployments authenticate (the official clickhouse image
+  refuses anonymous DDL when `CLICKHOUSE_PASSWORD` is set — found live when
+  the dev stack returned 403 on `CREATE DATABASE`). The sinks take a
+  (user, password) pair resolved in `build_sinks()` from
+  `AGENTWATCH_ES_USER/_PASSWORD` and `AGENTWATCH_CH_USER/_PASSWORD`
+  (CH user defaults to `default`) and attach HTTP basic auth themselves;
+  CLI flags would leak secrets via `/proc/<pid>/cmdline`, so there are
+  none. `http_post` grew a headers dict parameter (Content-Type + optional
+  Authorization) instead of a content-type string.

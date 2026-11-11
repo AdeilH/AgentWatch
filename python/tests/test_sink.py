@@ -16,6 +16,7 @@ from awpy.sink import (
     ElasticsearchSink,
     ShipConfig,
     Shipper,
+    basic_auth,
     build_sinks,
     ch_row,
     es_bulk_body,
@@ -26,11 +27,13 @@ from awpy.sink import (
 
 class RecordingHandler(http.server.BaseHTTPRequestHandler):
     received: list[tuple[str, str]] = []
+    auth_headers: list[str] = []
 
     def do_POST(self) -> None:  # noqa: N802 (http.server naming)
         length = int(self.headers.get("Content-Length", "0"))
         body = self.rfile.read(length).decode("utf-8")
         RecordingHandler.received.append((self.path, body))
+        RecordingHandler.auth_headers.append(self.headers.get("Authorization", ""))
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"{}")
@@ -43,6 +46,7 @@ class RecordingHandler(http.server.BaseHTTPRequestHandler):
 def http_server():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RecordingHandler)
     RecordingHandler.received.clear()
+    RecordingHandler.auth_headers.clear()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
@@ -141,6 +145,39 @@ def test_build_sinks_uses_env_fallback_and_fails_without_any() -> None:
     assert len(build_sinks(flags, {})) == 1  # flags win over empty env
     with pytest.raises(SystemExit):
         build_sinks(cfg, {})
+
+
+def test_build_sinks_carries_credentials_from_env() -> None:
+    cfg = ShipConfig(telemetry=Path("t.jsonl"))
+    sinks = build_sinks(
+        cfg,
+        {
+            "AGENTWATCH_ES_URL": "http://es:9200",
+            "AGENTWATCH_ES_USER": "elastic",
+            "AGENTWATCH_ES_PASSWORD": "secret",
+            "AGENTWATCH_CH_URL": "http://ch:8123",
+            "AGENTWATCH_CH_PASSWORD": "hunter2",
+        },
+    )
+    assert sinks[0].auth == {"Authorization": basic_auth(("elastic", "secret"))["Authorization"]}
+    assert sinks[1].auth == {  # CH user defaults to "default"
+        "Authorization": basic_auth(("default", "hunter2"))["Authorization"]
+    }
+    plain = build_sinks(cfg, {"AGENTWATCH_ES_URL": "http://es:9200"})
+    assert plain[0].auth == {}  # no credentials -> no header
+
+
+def test_sinks_send_authorization_header_when_configured(http_server) -> None:
+    es = ElasticsearchSink(http_server, "aw", ("elastic", "pw"))
+    ch = ClickHouseSink(http_server, "agentwatch", "events", ("default", "pw"))
+    es.send([event_record()])
+    ch.send([event_record()])
+    import base64
+
+    assert RecordingHandler.auth_headers == [
+        "Basic " + base64.b64encode(b"elastic:pw").decode(),
+        "Basic " + base64.b64encode(b"default:pw").decode(),
+    ]
 
 
 class StubSink:
