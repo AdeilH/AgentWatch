@@ -174,3 +174,11 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   100 ms and exited immediately — `make watch` never actually watched.
   Found by attaching to a live agent and seeing the end-of-session
   summary print instantly. `--run` keeps the exit-drain behavior.
+- **D28 `--pid` is repeatable/comma-separated and `--verbose` streams
+  every event live.** One sensor run can watch several agent trees at
+  once (each seeded pid is a tree root; dead pids are skipped with a
+  warning; the session is named after the first). `--verbose` prints
+  `[event] pid=<pid> <tool> <value>` for every normalized event the
+  moment it is consumed — the strace-style view; alerts still print on
+  top. `make watch` gained comma-separated multi-select and passes
+  `--verbose` by default.

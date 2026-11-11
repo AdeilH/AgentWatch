@@ -86,6 +86,7 @@ struct PumpCtx {
   std::string session;
   std::vector<Alert> *alerts;
   std::map<std::string, int> *dialed; // D25: url -> connect count
+  bool verbose = false;               // D28: live event log
   std::uint64_t seen = 0;
 };
 
@@ -115,6 +116,9 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   auto event = wire_to_event(w, ctx->session, ts, cwd);
   if (!event)
     return 0;
+  if (ctx->verbose) // D28: live log of every normalized event
+    std::cerr << "[event] pid=" << w.pid << " " << tool_to_string(event->tool) << " "
+              << event_primary(*event) << "\n";
   if (event->tool == Tool::Network)
     (*ctx->dialed)[event->url]++;
   for (auto &a : ctx->engine->feed(*event))
@@ -187,7 +191,7 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
     return 2;
   }
 
-  std::int64_t child_pid = opts.pid;
+  std::vector<std::int64_t> watch_pids; // D28: every seeded pid
   int sync_pipe[2] = {-1, -1};
   if (opts.has_run) {
     if (pipe(sync_pipe) != 0) {
@@ -209,16 +213,30 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
       execvp(opts.run_cmd[0].c_str(), argv.data());
       _exit(127);
     }
-    child_pid = pid;
+    watch_pids.push_back(pid);
+  } else {
+    for (const std::int64_t pid : opts.pids) { // D28: seed every live pid
+      if (!proc_start_ticks(pid)) {
+        std::cerr << "aw kernel: warning: pid " << pid << " is not running - skipped\n";
+        continue;
+      }
+      watch_pids.push_back(pid);
+    }
+    if (watch_pids.empty()) {
+      std::cerr << "aw kernel: none of the given pids are running\n";
+      return 2;
+    }
   }
-
   const __u8 one = 1;
-  const __u32 seed = static_cast<__u32>(child_pid);
-  if (bpf_map_update_elem(bpf_map__fd(pids), &seed, &one, BPF_ANY) != 0) {
-    std::cerr << "aw kernel: cannot seed agent_pids\n";
-    return 2;
+  for (const std::int64_t pid : watch_pids) {
+    const __u32 seed = static_cast<__u32>(pid);
+    if (bpf_map_update_elem(bpf_map__fd(pids), &seed, &one, BPF_ANY) != 0) {
+      std::cerr << "aw kernel: cannot seed agent_pids for pid " << pid << "\n";
+      return 2;
+    }
   }
 
+  const std::int64_t child_pid = watch_pids.front(); // session named after the first
   const auto session_ticks = proc_start_ticks(child_pid);
   const std::string session = make_session(child_pid, session_ticks.value_or(0)); // §12.3
 
@@ -234,7 +252,7 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   Engine engine(rules);
   std::vector<Alert> alerts;
   std::map<std::string, int> dialed;
-  PumpCtx pump_ctx{&engine, session, &alerts, &dialed, 0};
+  PumpCtx pump_ctx{&engine, session, &alerts, &dialed, opts.verbose, 0};
   RingBuf rb(ring_buffer__new(bpf_map__fd(events), on_sample, &pump_ctx, nullptr));
   if (!rb) {
     std::cerr << "aw kernel: ring_buffer__new failed\n";

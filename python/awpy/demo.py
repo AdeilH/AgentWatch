@@ -27,22 +27,31 @@ def _shown(title: str, result: object) -> None:
 
 def terminal_demo() -> None:
     transcript = REPO / "demo" / "transcript.jsonl"
-    result = run_core(["scan", str(transcript), "--rules", "rules"], extra_env={"HOME": DEMO_HOME})
-    _shown("beat 1 — scan the infected session", result)
-
-    audit = Path(str(transcript) + ".audit.jsonl")
-    verify = subprocess.run(
-        [str(find_core_binary()), "verify", str(audit)], capture_output=True, text=True, check=False
-    )
-    _shown("beat 2 — the audit chain verifies", verify)
-
     with tempfile.TemporaryDirectory() as tmp:
-        rules_dir = Path(tmp) / "rules"
+        tmpdir = Path(tmp)
+        # Beats 1-2 use a throwaway audit log: the demo must be rerunnable, and an
+        # audit log that gets appended to across runs can never verify.
+        audit = tmpdir / "transcript.audit.jsonl"
+        result = run_core(
+            ["scan", str(transcript), "--rules", str(REPO / "rules"), "--audit-path", str(audit)],
+            extra_env={"HOME": DEMO_HOME},
+        )
+        _shown("beat 1 — scan the infected session", result)
+
+        verify = subprocess.run(
+            [str(find_core_binary()), "verify", str(audit)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        _shown("beat 2 — the audit chain verifies", verify)
+
+        rules_dir = tmpdir / "rules"
         rules_dir.mkdir()
         for f in (REPO / "rules").glob("*.aw"):
             shutil.copy(f, rules_dir / f.name)
         shutil.copy(REPO / "demo" / "extra-rule.aw", rules_dir / "extra-rule.aw")
-        audit = Path(tmp) / "a.audit.jsonl"
+        audit = tmpdir / "a.audit.jsonl"
         live = run_core(
             ["scan", str(transcript), "--rules", str(rules_dir), "--audit-path", str(audit)],
             extra_env={"HOME": DEMO_HOME},
@@ -68,7 +77,7 @@ def kernel_demo() -> None:
         capture_output=True, text=True, check=False, env=env, cwd=str(REPO),
     )
     _shown("beat 4 — the kernel sensor catches the fake agent (syscalls only)", proc)
-    print(f"\n(kernel exit code {proc.exit_code}: 0 clean / 1 alerts)")
+    print(f"\n(kernel exit code {proc.returncode}: 0 clean / 1 alerts)")
 
 
 def main() -> int:

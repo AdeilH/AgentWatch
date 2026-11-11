@@ -72,6 +72,25 @@ Result<Options> parse_args(int argc, const char *const *argv) {
       if (!port || *port < 1 || *port > 65535)
         return Result<Options>::err("--watch-port must be an integer in 1..65535");
       o.watch_ports.push_back(static_cast<int>(*port));
+    } else if (a == "--pid") { // D28: repeatable; commas allowed
+      if (++i >= argc)
+        return Result<Options>::err("--pid needs a value");
+      const std::string list = argv[i];
+      std::size_t start = 0;
+      while (true) {
+        const std::size_t comma = list.find(',', start);
+        const std::string tok =
+            list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+        const auto pid = to_int(tok);
+        if (!pid || *pid <= 0)
+          return Result<Options>::err("--pid must be positive integers (comma-separated ok)");
+        o.pids.push_back(*pid);
+        if (comma == std::string::npos)
+          break;
+        start = comma + 1;
+      }
+    } else if (a == "--verbose") { // D28: live event log while attached
+      o.verbose = true;
     } else if (a == "--format") {
       if (++i >= argc)
         return Result<Options>::err("--format needs a value");
@@ -84,14 +103,6 @@ Result<Options> parse_args(int argc, const char *const *argv) {
         o.format = Format::Events;
       else
         return Result<Options>::err("--format must be auto|claude|events");
-    } else if (a == "--pid") {
-      if (++i >= argc)
-        return Result<Options>::err("--pid needs a value");
-      const auto pid = to_int(argv[i]);
-      if (!pid || *pid <= 0)
-        return Result<Options>::err("--pid must be a positive integer");
-      o.has_pid = true;
-      o.pid = *pid;
     } else if (a == "--max-events") {
       if (++i >= argc)
         return Result<Options>::err("--max-events needs a value");
@@ -116,7 +127,7 @@ Result<Options> parse_args(int argc, const char *const *argv) {
   if ((o.mode == Mode::Scan || o.mode == Mode::Watch) && positional.size() != 1)
     return Result<Options>::err("scan/watch takes exactly one input file");
   if (o.mode == Mode::Kernel) {
-    if (o.has_run == o.has_pid)
+    if (o.has_run == !o.pids.empty())
       return Result<Options>::err("kernel needs exactly one of --run/--pid");
   } else {
     if (!o.watch_ports.empty())
@@ -131,8 +142,8 @@ const char *usage_text() {
   return "usage:\n"
          "  aw scan   <events.jsonl | transcript.jsonl> [--rules DIR] [--audit-path F] [--json]\n"
          "  aw watch  <transcript.jsonl> [same flags]\n"
-         "  aw kernel (--run <cmd...> | --pid <pid>) [--watch-port N]... [--rules DIR]\n"
-         "            [--audit-path F] [--json] [--max-events N]\n"
+         "  aw kernel (--run <cmd...> | --pid <pid>[,pid...]) [--watch-port N]... [--verbose]\n"
+         "            [--rules DIR] [--audit-path F] [--json] [--max-events N]\n"
          "  aw verify <audit.jsonl>\n"
          "  aw check  [DIR]\n"
          "  aw version";

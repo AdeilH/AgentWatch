@@ -43,26 +43,36 @@ for pid in "${pids[@]}"; do
   i=$((i + 1))
 done
 
-printf "attach to which one? [number or pid, blank=abort] "
+printf "attach to which? [number(s)/pid(s), comma-separated, blank=abort] "
 read -r choice
 [ -n "$choice" ] || { echo "aborted"; exit 0; }
-if [[ $choice =~ ^[0-9]+$ && -n "${BY_INDEX[$choice]:-}" ]]; then
-  pid=${BY_INDEX[$choice]}
-elif [ -n "${NAME[$choice]:-}" ]; then
-  pid=$choice
-else
-  echo "no such entry: $choice"
-  exit 2
-fi
+declare -a PIDS
+IFS=',' read -ra CHOICES <<< "$choice"
+for c in "${CHOICES[@]}"; do
+  c=$(echo "$c" | tr -d ' ')
+  [ -n "$c" ] || continue
+  if [[ $c =~ ^[0-9]+$ && -n "${BY_INDEX[$c]:-}" ]]; then
+    PIDS+=("${BY_INDEX[$c]}")
+  elif [ -n "${NAME[$c]:-}" ]; then
+    PIDS+=("$c")
+  else
+    echo "no such entry: $c"
+    exit 2
+  fi
+done
 
 printf "watch port(s), space separated [9999]: "
 read -r ports
 ports=${ports:-9999}
 
 args=()
+for pid in "${PIDS[@]}"; do
+  args+=(--pid "$pid")
+done
 for p in $ports; do
   args+=(--watch-port "$p")
 done
+args+=(--verbose)
 
-echo "attaching: aw kernel --pid $pid ${args[*]}"
-exec ./core/build/aw kernel --pid "$pid" "${args[@]}" --rules rules
+echo "attaching: aw kernel ${args[*]}"
+exec ./core/build/aw kernel "${args[@]}" --rules rules

@@ -19,8 +19,8 @@ struct Options {
   Format format = Format::Auto;
   bool has_run = false;
   std::vector<std::string> run_cmd;
-  bool has_pid = false;
-  std::int64_t pid = 0;
+  std::vector<std::int64_t> pids; // D28: attach to one or more agent pids
+  bool verbose = false;           // D28: print every event as it arrives
   std::int64_t max_events = 100000;
   std::vector<int> watch_ports; // D25: injects a watched-port rule at startup
 };

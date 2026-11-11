@@ -48,8 +48,10 @@ demo:
 
 # Kernel demo (Linux, root): catch the fake agent from pure syscall truth.
 # HOME is pointed at demo/kernel/fakehome so nothing real is touched (D5).
+# Exit 1 means "alerts found" — the point of the demo — so treat it as success;
+# only 2 (usage/IO/privileges) is a real failure.
 demo-kernel:
-	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh
+	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh || test $$? -eq 1
 
 # Full exfil demo, one command, all on this machine (D24): collector +
 # kernel sensor + agent; prints alerts and the captured payload.
