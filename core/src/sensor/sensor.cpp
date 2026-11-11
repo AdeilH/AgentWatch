@@ -245,14 +245,16 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   signal(SIGTERM, on_signal);
 
   int wstatus = 0;
-  bool child_done = !opts.has_run;
+  // --pid has no child to wait on: watch until interrupted or max-events (D27).
+  // --run: watch until the child exits, then drain and stop.
+  bool child_done = false;
   while (pump_ctx.seen < static_cast<std::uint64_t>(opts.max_events) && !g_interrupted) {
     const int n = ring_buffer__poll(rb.get(), 200);
     if (n < 0 && n != -EINTR) {
       std::cerr << "aw kernel: poll error " << n << "\n";
       break;
     }
-    if (!child_done && waitpid(static_cast<pid_t>(child_pid), &wstatus, WNOHANG) == child_pid)
+    if (opts.has_run && waitpid(static_cast<pid_t>(child_pid), &wstatus, WNOHANG) == child_pid)
       child_done = true;
     if (child_done) {
       ring_buffer__poll(rb.get(), 100); // drain briefly, then stop

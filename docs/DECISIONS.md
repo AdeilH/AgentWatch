@@ -169,3 +169,8 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   watch port(s) (blank = 9999), then execs
   . UX wrapper only — same CLI,
   same rules-as-data detection.
+- **D27 `--pid` mode now watches until interrupted.** The pump loop
+  initialized `child_done = !has_run`, so `--pid` sessions drained for
+  100 ms and exited immediately — `make watch` never actually watched.
+  Found by attaching to a live agent and seeing the end-of-session
+  summary print instantly. `--run` keeps the exit-drain behavior.
