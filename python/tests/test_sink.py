@@ -236,6 +236,30 @@ def test_build_sinks_carries_credentials_from_env() -> None:
     assert plain[0].auth == {}  # no credentials -> no header
 
 
+def test_build_sinks_set_but_empty_vars_still_fall_back() -> None:
+    """The watch env-file exports every var (D36) — empty must not shadow defaults."""
+    sinks = build_sinks(
+        ShipConfig(telemetry=Path("t.jsonl")),
+        {
+            "AGENTWATCH_CH_URL": "http://ch:8123",
+            "AGENTWATCH_CH_USER": "",
+            "AGENTWATCH_CH_PASSWORD": "",
+            "AGENTWATCH_ES_URL": "http://es:9200",
+            "AGENTWATCH_ES_USER": "",
+            "AGENTWATCH_ES_PASSWORD": "",
+        },
+    )
+    assert sinks[1].auth == {  # user fell back to "default"; empty password rides along
+        "Authorization": basic_auth(("default", ""))["Authorization"]
+    }
+    assert sinks[1].database == "agentwatch"  # set-but-empty db falls back too
+    empty = build_sinks(
+        ShipConfig(telemetry=Path("t.jsonl"), ch_database=""),
+        {"AGENTWATCH_CH_URL": "http://ch:8123"},
+    )
+    assert empty[0].database == "agentwatch"
+
+
 def test_sinks_send_authorization_header_when_configured(http_server) -> None:
     es = ElasticsearchSink(http_server, "aw", ("elastic", "pw"))
     ch = ClickHouseSink(http_server, "agentwatch", "events", ("default", "pw"))

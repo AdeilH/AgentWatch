@@ -1,0 +1,92 @@
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65457,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419118}
+{"content":"","kind":"event","path":"/dev/null","pid":65499,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419119}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65499,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419119}
+{"content":"","kind":"event","path":"/dev/null","pid":65500,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419119}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65500,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419119}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419119,"kind":"alert","pid":65500,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419119,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65500,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419119,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65502,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419119}
+{"content":"","kind":"event","path":"/dev/null","pid":65515,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419120}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65515,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419120}
+{"content":"","kind":"event","path":"/dev/null","pid":65516,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419120}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65516,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419120}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419120,"kind":"alert","pid":65516,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419120,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65516,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419120,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65518,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419120}
+{"content":"","kind":"event","path":"/dev/null","pid":65535,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419121}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65535,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419121}
+{"content":"","kind":"event","path":"/dev/null","pid":65536,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419121}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65536,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419121}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419121,"kind":"alert","pid":65536,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419121,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65536,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419121,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65538,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419121}
+{"content":"","kind":"event","path":"/dev/null","pid":65558,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419122}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65558,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419122}
+{"content":"","kind":"event","path":"/dev/null","pid":65559,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419122}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65559,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419122}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419122,"kind":"alert","pid":65559,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419122,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65559,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419122,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65561,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419122}
+{"content":"","kind":"event","path":"/dev/null","pid":65578,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419123}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65578,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419123}
+{"content":"","kind":"event","path":"/dev/null","pid":65579,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419123}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65579,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419123}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419123,"kind":"alert","pid":65579,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419123,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65579,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419123,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65581,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419123}
+{"content":"","kind":"event","path":"/dev/null","pid":65592,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419124}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65592,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419124}
+{"content":"","kind":"event","path":"/dev/null","pid":65593,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419124}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65593,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419124}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419124,"kind":"alert","pid":65593,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419124,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65593,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419124,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65595,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419124}
+{"content":"","kind":"event","path":"/dev/null","pid":65652,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419125}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65652,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419125}
+{"content":"","kind":"event","path":"/dev/null","pid":65653,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419125}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65653,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419125}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419125,"kind":"alert","pid":65653,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419125,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65653,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419125,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65655,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419125}
+{"content":"","kind":"event","path":"/dev/null","pid":65666,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419126}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65666,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419126}
+{"content":"","kind":"event","path":"/dev/null","pid":65667,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419126}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65667,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419126}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419126,"kind":"alert","pid":65667,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419126,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65667,"session":"65351-292572","source":"kernel","tool":"network","ts":1794419126,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65669,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419126}
+{"content":"","kind":"event","path":"/dev/null","pid":65689,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419127}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65689,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419127}
+{"content":"","kind":"event","path":"/dev/null","pid":65690,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419127}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65690,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419127}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419127,"kind":"alert","pid":65690,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419127,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65690,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419127,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65692,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419127}
+{"content":"","kind":"event","path":"/dev/null","pid":65703,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419128}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65703,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419128}
+{"content":"","kind":"event","path":"/dev/null","pid":65704,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419128}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65704,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419128}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419128,"kind":"alert","pid":65704,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419128,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65704,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419128,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65706,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419128}
+{"content":"","kind":"event","path":"/dev/null","pid":65749,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419129}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65749,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419129}
+{"content":"","kind":"event","path":"/dev/null","pid":65750,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419129}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65750,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419129}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419129,"kind":"alert","pid":65750,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419129,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65750,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419129,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65752,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419129}
+{"content":"","kind":"event","path":"/dev/null","pid":65763,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419130}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65763,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419130}
+{"content":"","kind":"event","path":"/dev/null","pid":65764,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419130}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65764,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419130}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419130,"kind":"alert","pid":65764,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419130,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65764,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419130,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65766,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419130}
+{"content":"","kind":"event","path":"/dev/null","pid":65783,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419131}
+{"command":"/usr/bin/printenv","kind":"event","path":"/usr/bin/printenv","pid":65783,"proc":"printenv","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419131}
+{"content":"","kind":"event","path":"/dev/null","pid":65784,"proc":"bash","session":"65351-292572","source":"kernel","tool":"file_edit","ts":1794419131}
+{"command":"curl -s -m 1 http://127.0.0.1:8899/","kind":"event","path":"/usr/bin/curl","pid":65784,"proc":"curl","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419131}
+{"detail":"curl -s -m 1 http://127.0.0.1:8899/ (kernel)","event_ts":1794419131,"kind":"alert","pid":65784,"proc":"curl","rule":"ENV_DUMP_EGRESS","session":"65351-292572","severity":"high","summary":"environment dumped then sent","tool":"exec","ts":1794419131,"why":"full env capture followed by a network call is exfiltration"}
+{"body_size":0,"kind":"event","method":"CONNECT","pid":65784,"proc":"curl","session":"65351-292572","source":"kernel","tool":"network","ts":1794419131,"url":"127.0.0.1:8899"}
+{"command":"sleep 1","kind":"event","path":"/usr/bin/sleep","pid":65786,"proc":"sleep","session":"65351-292572","source":"kernel","tool":"exec","ts":1794419131}

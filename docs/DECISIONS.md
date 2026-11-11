@@ -275,3 +275,16 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   sink on auth errors (401/403 are deterministic, never retried) or after
   retries exhausted, keep shipping to the healthy rest; only if every sink
   dies does the run exit non-zero (2).
+- **D37 `make watch` must not sudo-wrap the script — env dies at that
+  boundary.** The Makefile ran `sudo bash tools/watch-agent.sh`, so the
+  script always started as root and its non-root env-forwarding branch
+  (D36's env file) never executed: sink config silently never reached the
+  shipper, and live sessions streamed nowhere (found by the user seeing
+  only backfill in Kibana). The target now runs the script bare; the
+  script self-elevates via `exec sudo` with a 0600 env-file handoff whose
+  lines are `export`ed and %q-quoted (plain assignments sourced as shell
+  vars were invisible to the shipper subprocess). Raw pids are now
+  accepted even when unlisted by the socket scan — the prompt always
+  promised them. Also: `env.get(key, default)` shadows defaults for
+  set-but-empty vars, so build_sinks uses `or`-chains — the env file
+  legitimately exports empty strings for unset options.

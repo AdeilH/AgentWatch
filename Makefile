@@ -62,8 +62,10 @@ exfil-demo:
 
 # Interactive attach (D26): list processes using network ports, pick one,
 # set watch port(s) (default 9999), and the sensor attaches to that pid.
+# NOT wrapped in sudo: the script self-elevates so sink env vars (D36)
+# survive into the root shell via its env-file handoff.
 watch:
-	sudo bash tools/watch-agent.sh
+	bash tools/watch-agent.sh
 
 # Root-gated e2e assertion (§12.9): runs demo/kernel/e2e.sh only when
 # AGENTWATCH_KERNEL_E2E=1; otherwise prints "skipped: no CAP_BPF" and exits 0.

@@ -14,11 +14,31 @@
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
-  exec sudo AGENTWATCH_ES_URL="${AGENTWATCH_ES_URL:-}" \
-    AGENTWATCH_CH_URL="${AGENTWATCH_CH_URL:-}" bash "$0" "$@" # sensor needs root / CAP_BPF
+  # D34: sink config reaches the root shell via a 0600 env file, not argv —
+  # VAR=val through sudo would sit world-readable in sudo's cmdline for the
+  # whole session (D36: the password must survive the re-exec). Lines are
+  # `export`ed and %q-quoted so sourced vars reach the shipper subprocess.
+  env_file=$(mktemp /tmp/aw-watch-env.XXXXXX)
+  {
+    printf 'export %s=%q\n' AGENTWATCH_ES_URL "${AGENTWATCH_ES_URL:-}"
+    printf 'export %s=%q\n' AGENTWATCH_CH_URL "${AGENTWATCH_CH_URL:-}"
+    printf 'export %s=%q\n' AGENTWATCH_CH_USER "${AGENTWATCH_CH_USER:-}"
+    printf 'export %s=%q\n' AGENTWATCH_CH_PASSWORD "${AGENTWATCH_CH_PASSWORD:-}"
+    printf 'export %s=%q\n' AGENTWATCH_ES_USER "${AGENTWATCH_ES_USER:-}"
+    printf 'export %s=%q\n' AGENTWATCH_ES_PASSWORD "${AGENTWATCH_ES_PASSWORD:-}"
+  } > "$env_file"
+  chmod 600 "$env_file"
+  exec sudo bash "$0" "$env_file" "$@" # sensor needs root / CAP_BPF
 fi
 
 cd "$(dirname "$0")/.." # repo root
+
+# Consume (and delete) the env file passed by the non-root wrapper, if any.
+if [ "${1:-}" != "" ] && [[ $1 == /tmp/aw-watch-env.* ]] && [ -f "$1" ]; then
+  source "$1"
+  rm -f "$1"
+  shift
+fi
 
 declare -A NAME PORTS
 while IFS= read -r line; do
@@ -59,6 +79,8 @@ for c in "${CHOICES[@]}"; do
   [ -n "$c" ] || continue
   if [[ $c =~ ^[0-9]+$ && -n "${BY_INDEX[$c]:-}" ]]; then
     PIDS+=("${BY_INDEX[$c]}")
+  elif [[ $c =~ ^[0-9]+$ ]]; then # raw pids: the prompt promises them, even unlisted
+    PIDS+=("$c")
   elif [ -n "${NAME[$c]:-}" ]; then
     PIDS+=("$c")
   else

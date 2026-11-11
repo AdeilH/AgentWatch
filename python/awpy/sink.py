@@ -285,9 +285,11 @@ def build_sinks(config: ShipConfig, environ: Mapping[str, str] | None = None) ->
     ch_url = config.clickhouse or env.get("AGENTWATCH_CH_URL")
     if ch_url:
         db = config.ch_database or env.get("AGENTWATCH_CH_DB", "agentwatch")
+        # `or`-chains, not get(key, default): the env-file export sets every var
+        # (possibly empty), and set-but-empty must still fall back to "default".
         ch_creds = (
-            config.ch_user or env.get("AGENTWATCH_CH_USER", "default"),
-            config.ch_password or env.get("AGENTWATCH_CH_PASSWORD", ""),
+            config.ch_user or env.get("AGENTWATCH_CH_USER") or "default",
+            config.ch_password or env.get("AGENTWATCH_CH_PASSWORD") or "",
         )
         sinks.append(ClickHouseSink(ch_url, db, config.ch_table, ch_creds if ch_creds[0] else None))
     if not sinks:
