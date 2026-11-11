@@ -80,6 +80,8 @@ dialed port summarized for free:
 
 ```sh
 sudo ./core/build/aw kernel --watch-port 9999 --run <any-command...>
+sudo make watch                   # interactive: lists processes using network
+                                  # ports, pick one, set watch port(s), attach
 sudo ./core/build/aw kernel --pid <agent-pid>     # attach to a running agent
 # end of session: "agent dialed: 1.2.3.4:443 x5, 127.0.0.1:9999 x2 ..."
 ```

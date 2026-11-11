@@ -130,3 +130,42 @@ code, resolved pragmatically and listed here — never silently):
   rest of the line (§12.3), so flags go *before* it. A CLI port and the
   same port in `rules/watched-ports.aw` both fire — they are separate
   rules by design.
+- **D26 sudo bash tools/watch-agent.sh
+processes using network ports:
+   1) pid=1015    sshd               ports: 22
+   2) pid=21273   opencode           ports: 49374
+   3) pid=47553   systemd-resolve    ports: 53
+   4) pid=47571   sshd               ports: 22
+   5) pid=231519  sshd               ports: 46318,22
+   6) pid=233402  node               ports: 38631
+   7) pid=235526  sshd               ports: 22
+   8) pid=242601  sshd               ports: 22
+attach to which one? [number or pid, blank=abort]  / processes using network ports:
+   1) pid=1015    sshd               ports: 22
+   2) pid=21273   opencode           ports: 49374
+   3) pid=47553   systemd-resolve    ports: 53
+   4) pid=47571   sshd               ports: 22
+   5) pid=231519  sshd               ports: 46318,22
+   6) pid=233402  node               ports: 38631
+   7) pid=235526  sshd               ports: 22
+   8) pid=242601  sshd               ports: 22
+attach to which one? [number or pid, blank=abort] **: interactive attach. Lists
+  every process with open network sockets (pid/name/ports via
+  Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process                             
+udp   UNCONN 0      0         127.0.0.54:53         0.0.0.0:*                                        
+udp   UNCONN 0      0      127.0.0.53%lo:53         0.0.0.0:*                                        
+tcp   LISTEN 0      4096      127.0.0.54:53         0.0.0.0:*                                        
+tcp   LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*                                        
+tcp   LISTEN 0      512        127.0.0.1:49374      0.0.0.0:*     users:(("opencode",pid=21273,fd=8))
+tcp   LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*                                        
+tcp   LISTEN 0      511        127.0.0.1:38631      0.0.0.0:*     users:(("node",pid=233402,fd=30))  
+tcp   ESTAB  0      0          10.0.2.15:22        10.0.2.2:54174                                    
+tcp   ESTAB  0      0          10.0.2.15:22        10.0.2.2:37200                                    
+tcp   ESTAB  0      0          127.0.0.1:46318    127.0.0.1:38631                                    
+tcp   ESTAB  0      0          10.0.2.15:22        10.0.2.2:46280                                    
+tcp   ESTAB  0      0          127.0.0.1:38631    127.0.0.1:46318 users:(("node",pid=233402,fd=31))  
+tcp   ESTAB  0      0          10.0.2.15:22        10.0.2.2:45184                                    
+tcp   LISTEN 0      4096            [::]:22            [::]:*                                        ), asks which to attach to (index or raw pid), asks for
+  watch port(s) (blank = 9999), then execs
+  . UX wrapper only — same CLI,
+  same rules-as-data detection.
