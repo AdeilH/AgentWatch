@@ -75,13 +75,18 @@ make check          # validate rules/
 sudo make demo-kernel            # fake agent caught via eBPF, HOME sandboxed
 ```
 
-or point it at anything:
+or point it at anything — pass the port(s) you care about, and get every
+dialed port summarized for free:
 
 ```sh
-sudo env AW_BPF_OBJECT=core/build/sensor.bpf.o \
-    ./core/build/aw kernel --rules rules --run <any-command...>
+sudo ./core/build/aw kernel --watch-port 9999 --run <any-command...>
 sudo ./core/build/aw kernel --pid <agent-pid>     # attach to a running agent
+# end of session: "agent dialed: 1.2.3.4:443 x5, 127.0.0.1:9999 x2 ..."
 ```
+
+`--watch-port` (repeatable, goes *before* `--run`) raises a MEDIUM alert the
+moment the agent dials that port; all ports the agent dials are listed in the
+end-of-session summary even without it.
 
 **Full exfil demo — sensor + payload visibility, one command, all on this machine:**
 

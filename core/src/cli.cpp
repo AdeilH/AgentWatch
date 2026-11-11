@@ -65,6 +65,13 @@ Result<Options> parse_args(int argc, const char *const *argv) {
       o.audit_path = argv[i];
     } else if (a == "--json") {
       o.json = true;
+    } else if (a == "--watch-port") { // D25
+      if (++i >= argc)
+        return Result<Options>::err("--watch-port needs a value");
+      const auto port = to_int(argv[i]);
+      if (!port || *port < 1 || *port > 65535)
+        return Result<Options>::err("--watch-port must be an integer in 1..65535");
+      o.watch_ports.push_back(static_cast<int>(*port));
     } else if (a == "--format") {
       if (++i >= argc)
         return Result<Options>::err("--format needs a value");
@@ -111,8 +118,11 @@ Result<Options> parse_args(int argc, const char *const *argv) {
   if (o.mode == Mode::Kernel) {
     if (o.has_run == o.has_pid)
       return Result<Options>::err("kernel needs exactly one of --run/--pid");
-  } else if (!positional.empty()) {
-    o.input = positional[0];
+  } else {
+    if (!o.watch_ports.empty())
+      return Result<Options>::err("--watch-port is only valid with 'aw kernel'");
+    if (!positional.empty())
+      o.input = positional[0];
   }
   return Result<Options>::ok(std::move(o));
 }
@@ -121,8 +131,8 @@ const char *usage_text() {
   return "usage:\n"
          "  aw scan   <events.jsonl | transcript.jsonl> [--rules DIR] [--audit-path F] [--json]\n"
          "  aw watch  <transcript.jsonl> [same flags]\n"
-         "  aw kernel (--run <cmd...> | --pid <pid>) [--rules DIR] [--audit-path F] [--json] "
-         "[--max-events N]\n"
+         "  aw kernel (--run <cmd...> | --pid <pid>) [--watch-port N]... [--rules DIR]\n"
+         "            [--audit-path F] [--json] [--max-events N]\n"
          "  aw verify <audit.jsonl>\n"
          "  aw check  [DIR]\n"
          "  aw version";

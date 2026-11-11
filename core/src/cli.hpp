@@ -22,6 +22,7 @@ struct Options {
   bool has_pid = false;
   std::int64_t pid = 0;
   std::int64_t max_events = 100000;
+  std::vector<int> watch_ports; // D25: injects a watched-port rule at startup
 };
 
 [[nodiscard]] Result<Options> parse_args(int argc, const char *const *argv);

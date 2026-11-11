@@ -39,6 +39,7 @@ add_library(awcore STATIC
   src/dsl/parse.cpp
   src/dsl/parse_expr.cpp
   src/dsl/validate.cpp
+  src/dsl/watch_port.cpp
   src/report.cpp
   src/score.cpp
   vendor/sha256.cpp
@@ -67,6 +68,7 @@ enable_testing()
 add_executable(aw_tests
   tests/main.cpp
   tests/audit_test.cpp
+  tests/cli_test.cpp
   tests/engine_test.cpp
   tests/eval_test.cpp
   tests/event_test.cpp
@@ -77,6 +79,7 @@ add_executable(aw_tests
   tests/contract_test.cpp
   tests/rules_test.cpp
   tests/score_test.cpp
+  tests/watch_port_test.cpp
   tests/sha256_test.cpp
 )
 target_include_directories(aw_tests PRIVATE tests ${CMAKE_SOURCE_DIR} ..)

@@ -120,3 +120,13 @@ code, resolved pragmatically and listed here — never silently):
   collector + sensor + agent in one command on the VM itself — no host
   side, no SSH tunnel. The earlier host-tunnel variant remains in the
   host workspace but is unused.
+- **D25 `--watch-port N` (repeatable) + end-of-session dial summary** — a
+  user-driven CLI extension beyond frozen §8. The flag builds a
+  DSL-equivalent rule in memory (`dsl/watch_port.cpp`: kernel network
+  events whose url ends `:N`), so detection stays rule-as-data — no
+  sensor or CLI code inspects traffic semantics. At session end the
+  sensor prints every dialed `ip:port` with connect counts (port
+  discovery needs no configuration at all). Note: `--run` swallows the
+  rest of the line (§12.3), so flags go *before* it. A CLI port and the
+  same port in `rules/watched-ports.aw` both fire — they are separate
+  rules by design.

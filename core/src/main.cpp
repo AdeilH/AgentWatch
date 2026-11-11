@@ -4,6 +4,7 @@
 #include "audit.hpp"
 #include "cli.hpp"
 #include "dsl/parse.hpp"
+#include "dsl/watch_port.hpp"
 #include "engine.hpp"
 #include "parser.hpp"
 #include "report.hpp"
@@ -103,6 +104,7 @@ int main(int argc, char **argv) {
       std::cerr << "error: " << rules.error() << "\n";
       return 2;
     }
+    aw::dsl::inject_watch_port_rules(rules.value().rules, opts.value().watch_ports);
     return aw::sensor::run_kernel(opts.value(), rules.value());
   }
   case aw::Mode::Watch:

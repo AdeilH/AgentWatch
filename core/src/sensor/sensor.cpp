@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -84,6 +85,7 @@ struct PumpCtx {
   Engine *engine;
   std::string session;
   std::vector<Alert> *alerts;
+  std::map<std::string, int> *dialed; // D25: url -> connect count
   std::uint64_t seen = 0;
 };
 
@@ -113,6 +115,8 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   auto event = wire_to_event(w, ctx->session, ts, cwd);
   if (!event)
     return 0;
+  if (event->tool == Tool::Network)
+    (*ctx->dialed)[event->url]++;
   for (auto &a : ctx->engine->feed(*event))
     ctx->alerts->push_back(std::move(a));
   ctx->seen++;
@@ -229,7 +233,8 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
 
   Engine engine(rules);
   std::vector<Alert> alerts;
-  PumpCtx pump_ctx{&engine, session, &alerts, 0};
+  std::map<std::string, int> dialed;
+  PumpCtx pump_ctx{&engine, session, &alerts, &dialed, 0};
   RingBuf rb(ring_buffer__new(bpf_map__fd(events), on_sample, &pump_ctx, nullptr));
   if (!rb) {
     std::cerr << "aw kernel: ring_buffer__new failed\n";
@@ -263,6 +268,13 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   __u64 lost = 0;
   if (bpf_map_lookup_elem(bpf_map__fd(dropped), &zero, &lost) != 0)
     lost = 0;
+  if (!dialed.empty()) { // D25: port discovery summary
+    std::cerr << "agent dialed:";
+    for (const auto &[url, n] : dialed)
+      std::cerr << " " << url << " x" << n;
+    std::cerr << "\n";
+  }
+
   const auto score = score_alerts(alerts);
   emit_output(alerts, score, session, opts.json);
   const std::string audit_path =
