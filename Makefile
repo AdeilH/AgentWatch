@@ -64,7 +64,11 @@ exfil-demo:
 # set watch port(s) (default 9999), and the sensor attaches to that pid.
 # NOT wrapped in sudo: the script self-elevates so sink env vars (D36)
 # survive into the root shell via its env-file handoff.
+# sink env is forwarded by the script through its sudo env-file (D37)
 watch:
+	AGENTWATCH_ES_URL=$(ES_URL) AGENTWATCH_CH_URL=$(CH_URL) \
+	AGENTWATCH_CH_USER=$(CH_USER) AGENTWATCH_CH_PASSWORD=$(CH_PASSWORD) \
+	AGENTWATCH_ES_USER=$(ES_USER) AGENTWATCH_ES_PASSWORD=$(ES_PASSWORD) \
 	bash tools/watch-agent.sh
 
 # Root-gated e2e assertion (§12.9): runs demo/kernel/e2e.sh only when
@@ -84,12 +88,43 @@ stack-down:
 # make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..] [FOLLOW=0]
 # Follows the file until interrupted (run alongside a watch session);
 # FOLLOW=0 ships to EOF and exits — use it to backfill finished sessions.
+# --- sink defaults (local dev; D30 stack runs ES:9200 / CH:8123 via make stack) ---
+# Precedence: command line (ES_URL=..) > AGENTWATCH_* environment > defaults here.
+# An explicitly empty command-line value (ES_URL=) disables that sink.
+CLICKHOUSE_PASSWORD ?= agentwatch-dev   # must match docker-compose CLICKHOUSE_PASSWORD
 ES_URL ?= $(AGENTWATCH_ES_URL)
 CH_URL ?= $(AGENTWATCH_CH_URL)
+CH_USER ?= $(AGENTWATCH_CH_USER)
+CH_PASSWORD ?= $(AGENTWATCH_CH_PASSWORD)
+ES_USER ?= $(AGENTWATCH_ES_USER)
+ES_PASSWORD ?= $(AGENTWATCH_ES_PASSWORD)
+ifneq ($(origin ES_URL),command line)
+ifeq ($(strip $(ES_URL)),)
+ES_URL := http://127.0.0.1:9200
+endif
+endif
+ifneq ($(origin CH_URL),command line)
+ifeq ($(strip $(CH_URL)),)
+CH_URL := http://127.0.0.1:8123
+endif
+endif
+ifneq ($(origin CH_USER),command line)
+ifeq ($(strip $(CH_USER)),)
+CH_USER := default
+endif
+endif
+ifneq ($(origin CH_PASSWORD),command line)
+ifeq ($(strip $(CH_PASSWORD)),)
+CH_PASSWORD := $(CLICKHOUSE_PASSWORD)
+endif
+endif
 TELEMETRY ?=
 FOLLOW ?= 1
 ship:
 	@test -n "$(TELEMETRY)" || { echo "usage: make ship TELEMETRY=<file> [ES_URL=..] [CH_URL=..] [FOLLOW=0]"; exit 2; }
 	@test -n "$(ES_URL)$(CH_URL)" || { echo "no sink: set ES_URL and/or CH_URL (e.g. ES_URL=http://localhost:9200)"; exit 2; }
-	AGENTWATCH_ES_URL=$(ES_URL) AGENTWATCH_CH_URL=$(CH_URL) PYTHONPATH=$(CURDIR)/python \
+	AGENTWATCH_ES_URL=$(ES_URL) AGENTWATCH_CH_URL=$(CH_URL) \
+	AGENTWATCH_CH_USER=$(CH_USER) AGENTWATCH_CH_PASSWORD=$(CH_PASSWORD) \
+	AGENTWATCH_ES_USER=$(ES_USER) AGENTWATCH_ES_PASSWORD=$(ES_PASSWORD) \
+	PYTHONPATH=$(CURDIR)/python \
 		$(CURDIR)/.venv/bin/python -m awpy ship --telemetry $(TELEMETRY) $(if $(filter 0,$(FOLLOW)),--no-follow,)
