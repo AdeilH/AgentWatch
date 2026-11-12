@@ -8,8 +8,14 @@
 #define AW_WIRE_VERSION 1
 #define AW_ARGV_BYTES 512 /* up to 8 args x 64 bytes, NUL-separated blob */
 #define AW_PATH_LEN 256
+#define AW_DENY_NAME_LEN 64 /* blocked-command key: zero-padded basename */
 
-enum aw_event_kind { AW_EV_EXEC = 1, AW_EV_CONNECT = 2, AW_EV_OPEN = 3 };
+enum aw_event_kind {
+  AW_EV_EXEC = 1,
+  AW_EV_CONNECT = 2,
+  AW_EV_OPEN = 3,
+  AW_EV_DENIED = 4 /* D39: exec refused by the bpf LSM deny list */
+};
 
 struct aw_wire_event {
   __u32 version;
@@ -34,4 +40,10 @@ struct aw_suffix {
 
 struct aw_path_scratch {
   char path[AW_PATH_LEN];
+};
+
+/* D39: key of the deny_bins map — the executable basename, zero-padded.
+ * Kernel and userspace build identical keys; lookup is exact-byte. */
+struct aw_deny_key {
+  char name[AW_DENY_NAME_LEN];
 };

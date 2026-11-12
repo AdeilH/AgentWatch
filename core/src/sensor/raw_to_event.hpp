@@ -27,6 +27,7 @@ constexpr std::uint32_t kWireVersion = 1;
 constexpr std::uint8_t kEvExec = 1;
 constexpr std::uint8_t kEvConnect = 2;
 constexpr std::uint8_t kEvOpen = 3;
+constexpr std::uint8_t kEvDenied = 4; // D39: exec refused by the deny list
 
 // NUL-separated argv blob -> tokens (max 8, stops at the first empty token).
 [[nodiscard]] std::vector<std::string> split_argv(std::string_view blob);

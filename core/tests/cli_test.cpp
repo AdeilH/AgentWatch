@@ -93,3 +93,32 @@ TEST_CASE("--name and --telemetry are kernel-mode only (D31/D32)") {
   const char *ok[] = {"aw", "kernel", "--pid", "7", "--telemetry", "t.jsonl"};
   CHECK(aw::parse_args(6, ok).is_ok());
 }
+
+TEST_CASE("--block-cmd parses repeats and comma lists (D39)") {
+  const char *argv[] = {"aw",    "kernel",      "--pid",       "7",        "--block-cmd",
+                        "rm,dd", "--block-cmd", "mkfs,wipefs", "--verbose"};
+  auto o = parse_ok(9, argv);
+  REQUIRE(o.block_cmds.size() == 4);
+  CHECK(o.block_cmds[0] == "rm");
+  CHECK(o.block_cmds[1] == "dd");
+  CHECK(o.block_cmds[2] == "mkfs");
+  CHECK(o.block_cmds[3] == "wipefs");
+  CHECK(o.verbose);
+}
+
+TEST_CASE("--block-cmd rejects paths, empties, and non-kernel modes (D39)") {
+  const char *path[] = {"aw", "kernel", "--pid", "7", "--block-cmd", "/bin/rm"};
+  CHECK(!aw::parse_args(6, path).is_ok());
+  const char *gap[] = {"aw", "kernel", "--pid", "7", "--block-cmd", "a,,b"};
+  CHECK(!aw::parse_args(6, gap).is_ok());
+  const char *empty[] = {"aw", "kernel", "--pid", "7", "--block-cmd", ""};
+  CHECK(!aw::parse_args(6, empty).is_ok());
+  const char *missing[] = {"aw", "kernel", "--pid", "7", "--block-cmd"};
+  CHECK(!aw::parse_args(5, missing).is_ok());
+  const char *scan[] = {"aw", "scan", "f.jsonl", "--block-cmd", "rm"};
+  CHECK(!aw::parse_args(5, scan).is_ok());
+  const char *long_name[] = {
+      "aw", "kernel",      "--pid",
+      "7",  "--block-cmd", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"};
+  CHECK(!aw::parse_args(6, long_name).is_ok()); // 65 chars: can never match a kernel key
+}

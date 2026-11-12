@@ -2,7 +2,8 @@
 /* AgentWatch kernel sensor (spec §12). Metadata only: binaries, argv, paths,
  * IPs, ports. No file contents, env, memory, or payloads are ever read.
  * Probes: exec (argv blob), fork/exit (attribution), connect4/6.
- * openat lands in phase 7 (kernel/sensor.bpf.c grows the probe + watch map). */
+ * openat lands in phase 7 (kernel/sensor.bpf.c grows the probe + watch map).
+ * D39: lsm/bprm_check_security denies deny-listed execs for agent trees. */
 #include "vmlinux.h"
 #include <bpf/bpf_core_read.h>
 #include <bpf/bpf_endian.h>
@@ -17,6 +18,9 @@ char LICENSE[] SEC("license") = "GPL";
 #endif
 #ifndef AF_INET6
 #define AF_INET6 10
+#endif
+#ifndef EPERM
+#define EPERM 1
 #endif
 
 /* agent_pids: 4096 — a generous agent process tree (spec K3). */
@@ -63,6 +67,16 @@ static __always_inline int is_agent(__u32 tgid) {
     return bpf_map_lookup_elem(&agent_pids, &tgid) != 0;
 }
 
+/* D39: deny_bins — executable basenames the agent tree may never exec.
+ * Seeded from userspace (rules/blocked-commands + --block-cmd); keys are
+ * zero-padded so lookups are exact-byte (struct aw_deny_key). */
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 64);
+    __type(key, struct aw_deny_key);
+    __type(value, __u8);
+} deny_bins SEC(".maps");
+
 /* Reserve + zero-init one record, or count the drop (§12.5). */
 static __always_inline struct aw_wire_event *reserve(__u8 kind) {
     struct aw_wire_event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
@@ -105,6 +119,42 @@ int on_exec(struct trace_event_raw_sched_process_exec *ctx) {
 
     bpf_ringbuf_submit(e, 0);
     return 0;
+}
+
+/* D39: enforcement probe. Runs inside execve before the new image starts;
+ * returning -EPERM fails the exec itself, so the agent sees
+ * "Operation not permitted" instead of the command running (the
+ * sched_process_exec tracepoint never fires for a denied exec). Matches the
+ * executable basename only — args and shell builtins never reach execve here.
+ * Bounded scans only: no unbounded loops (D19). */
+SEC("lsm/bprm_check_security")
+int BPF_PROG(check_exec, struct linux_binprm *bprm) {
+    __u32 tgid = bpf_get_current_pid_tgid() >> 32;
+    if (!is_agent(tgid))
+        return 0;
+
+    char full[AW_PATH_LEN];
+    const char *filename = BPF_CORE_READ(bprm, filename);
+    bpf_probe_read_kernel_str(full, sizeof(full), filename);
+
+    /* basename via reset-on-slash scan; n stays within AW_DENY_NAME_LEN. */
+    struct aw_deny_key key = {};
+    int n = 0;
+    for (int i = 0; i < AW_PATH_LEN && full[i]; i++) {
+        if (full[i] == '/')
+            n = 0;
+        else if (n < AW_DENY_NAME_LEN)
+            key.name[n++] = full[i];
+    }
+    if (!bpf_map_lookup_elem(&deny_bins, &key))
+        return 0;
+
+    struct aw_wire_event *e = reserve(AW_EV_DENIED);
+    if (e) {
+        __builtin_memcpy(e->path, full, AW_PATH_LEN);
+        bpf_ringbuf_submit(e, 0);
+    }
+    return -EPERM;
 }
 
 SEC("tp/sched/sched_process_fork")

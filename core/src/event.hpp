@@ -28,6 +28,7 @@ struct Event {
   std::int64_t pid = 0; // D30: watched process (kernel source); 0 = unknown
   std::string proc;     // D30: process name (exec basename / /proc/<pid>/comm)
   std::string agent;    // D31: user label for the agent (--pid pid:name / --name)
+  bool blocked = false; // D39: exec denied by the block list (kernel source only)
 };
 
 [[nodiscard]] std::optional<Event> event_from_json(const nlohmann::json &line);

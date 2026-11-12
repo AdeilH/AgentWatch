@@ -98,6 +98,26 @@ Result<Options> parse_args(int argc, const char *const *argv) {
           break;
         start = comma + 1;
       }
+    } else if (a == "--block-cmd") { // D39: executable basenames the tree may not run
+      if (++i >= argc)
+        return Result<Options>::err("--block-cmd needs a value");
+      const std::string list = argv[i];
+      std::size_t start = 0;
+      while (true) {
+        const std::size_t comma = list.find(',', start);
+        const std::string tok =
+            list.substr(start, comma == std::string::npos ? std::string::npos : comma - start);
+        if (tok.empty())
+          return Result<Options>::err("--block-cmd entries must not be empty");
+        if (tok.find('/') != std::string::npos)
+          return Result<Options>::err("--block-cmd takes basenames, not paths ('" + tok + "')");
+        if (tok.size() >= 64) // AW_DENY_NAME_LEN incl. NUL; longer names can never match
+          return Result<Options>::err("--block-cmd names must be shorter than 64 chars");
+        o.block_cmds.push_back(tok);
+        if (comma == std::string::npos)
+          break;
+        start = comma + 1;
+      }
     } else if (a == "--name") { // D31: default label for the agent tree
       if (++i >= argc)
         return Result<Options>::err("--name needs a value");
@@ -153,6 +173,8 @@ Result<Options> parse_args(int argc, const char *const *argv) {
   } else {
     if (!o.watch_ports.empty())
       return Result<Options>::err("--watch-port is only valid with 'aw kernel'");
+    if (!o.block_cmds.empty())
+      return Result<Options>::err("--block-cmd is only valid with 'aw kernel'");
     if (!o.pid_names.empty() || !o.name.empty())
       return Result<Options>::err("--pid name labels / --name are only valid with 'aw kernel'");
     if (!o.telemetry.empty())
@@ -168,8 +190,9 @@ const char *usage_text() {
          "  aw scan   <events.jsonl | transcript.jsonl> [--rules DIR] [--audit-path F] [--json]\n"
          "  aw watch  <transcript.jsonl> [same flags]\n"
          "  aw kernel (--run <cmd...> | --pid <pid>[:name][,pid...]) [--name LABEL]\n"
-         "            [--watch-port N]... [--verbose] [--telemetry FILE]\n"
-         "            [--rules DIR] [--audit-path F] [--json] [--max-events N]\n"
+         "            [--watch-port N]... [--block-cmd NAME[,NAME...]]... [--verbose]\n"
+         "            [--telemetry FILE] [--rules DIR] [--audit-path F] [--json]\n"
+         "            [--max-events N]\n"
          "  aw verify <audit.jsonl>\n"
          "  aw check  [DIR]\n"
          "  aw version";

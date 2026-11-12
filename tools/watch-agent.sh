@@ -93,6 +93,13 @@ printf "watch port(s), space separated [9999]: "
 read -r ports
 ports=${ports:-9999}
 
+# D39: per-run additions to rules/blocked-commands (comma-separated ok).
+printf "block commands (comma-separated, blank = rules/blocked-commands only): "
+read -r blocked
+if [ -n "$blocked" ]; then
+  args+=("--block-cmd" "$blocked")
+fi
+
 args=()
 for pid in "${PIDS[@]}"; do # D31: optional per-pid label, default = process name
   printf "name for pid %s [%s]: " "$pid" "${NAME[$pid]:-agent}"

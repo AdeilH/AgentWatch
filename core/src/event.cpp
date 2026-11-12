@@ -68,6 +68,8 @@ std::optional<Event> event_from_json(const nlohmann::json &j) {
     e.proc = it->get<std::string>();
   if (auto it = j.find("agent"); it != j.end() && it->is_string())
     e.agent = it->get<std::string>();
+  if (auto it = j.find("blocked"); it != j.end() && it->is_boolean())
+    e.blocked = it->get<bool>();
   return e;
 }
 
@@ -95,6 +97,8 @@ nlohmann::json event_to_json(const Event &e) {
     j["proc"] = e.proc;
   if (!e.agent.empty())
     j["agent"] = e.agent;
+  if (e.blocked) // D39: rides along only when true, so goldens stay stable
+    j["blocked"] = true;
   return j;
 }
 

@@ -106,6 +106,21 @@ TEST_CASE("version mismatch refuses the record (B4)") {
   CHECK(!wire_to_event(w, "s", 1, "").has_value());
 }
 
+TEST_CASE("denied exec (D39): never ran, blocked=true, command is the binary path") {
+  WireEvent w;
+  w.version = aw::sensor::kWireVersion;
+  w.kind = aw::sensor::kEvDenied;
+  w.pid = 42;
+  w.path = "/usr/bin/rm";
+  const auto e = wire_to_event(w, "s", 1, "");
+  REQUIRE(e.has_value());
+  CHECK(e->tool == aw::Tool::Exec);
+  CHECK(e->source == "kernel");
+  CHECK(e->blocked);
+  CHECK(e->command == "/usr/bin/rm");
+  CHECK(e->path == "/usr/bin/rm");
+}
+
 TEST_CASE("session id is pid-starttime") {
   CHECK(aw::sensor::make_session(1234, 5678) == "1234-5678");
 }

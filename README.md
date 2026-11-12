@@ -25,18 +25,23 @@ harness admits to) and the **kernel** (what actually happened, harness-agnostic)
   `sys_enter_openat` (writes + sensitive-read watch list); 4 MB ringbuf with lost-event
   accounting; libbpf loader with pipe-synchronized `--run` (no attach race) and `--pid` attach;
   versioned wire protocol. Metadata-only by design (§12.7) — payloads are never read by the sensor.
-- **Rules** — 20 rules in 4 `.aw` files, every rule tested with firing + non-firing vectors:
+- **Command blocking (D39)** — a deny list (`rules/blocked-commands` + `--block-cmd`) the agent
+  tree cannot run: a `bpf` LSM probe (`lsm/bprm_check_security` + seeded deny map) fails the
+  exec itself with EPERM when the kernel has `lsm=...bpf`; without it the sensor degrades to
+  kill-on-detect (SIGKILL on the exec event, race window) with a loud warning. Either way the
+  agent gets a failure and `COMMAND_BLOCKED` (high) fires.
+- **Rules** — 22 rules in 4 `.aw` files, every rule tested with firing + non-firing vectors:
   pipe-to-shell, decode-exec, SSH persistence, rc files, webhook/paste exfil, secret reads,
   browser credential stores, cron/agent self-modification, destructive rm, skip-permissions,
   git tampering, env-dump sequences, and kernel-truth rules (`SUDOERS_TOUCHED`,
-  `AGENT_TREE_SHELL`, `UNLOGGED_EGRESS_PORT`, `WATCHED_PORT_EGRESS`).
+  `AGENT_TREE_SHELL`, `UNLOGGED_EGRESS_PORT`, `WATCHED_PORT_EGRESS`, `COMMAND_BLOCKED`).
 - **Tooling (awpy, stdlib-only)** — subprocess wrapper, labeled eval corpus (6 benign sessions /
   372 events, 6 malicious cases) with per-rule precision/recall and the **zero-high-FP gate**
   (all 1.000/1.000 on Phase-1 rules, gate green), demo orchestration.
 - **Contracts** — golden JSON pairs shared by the C++ and Python suites.
-- **Quality** — 333 C++ assertions + 8 Python tests green; libFuzzer targets (parser, DSL, wire
+- **Quality** — 459 C++ assertions + 29 Python tests green; libFuzzer targets (parser, DSL, wire
   converters) clean; clang-format gate; annotated Makefile; all design decisions + spec conflicts
-  logged in `docs/DECISIONS.md` (D1–D23, Q1–Q4).
+  logged in `docs/DECISIONS.md` (D1–D39, Q1–Q4).
 - **Exfil test path (D22/D24, self-contained)** — `rules/watched-ports.aw` configures watched
   ports as a DSL pattern; `make exfil-demo` runs a logging collector on `127.0.0.1:9999`
   alongside the sensor so "what data did the agent send" is answerable without the sensor ever
@@ -134,6 +139,33 @@ Starts a logging collector on `127.0.0.1:9999` (`tools/collector.py`), runs
 `demo/kernel/exfil-agent.sh` under the sensor, prints the alerts
 (`ENV_DUMP_EGRESS`, `WATCHED_PORT_EGRESS`) and shows the captured body.
 
+**Stop commands before an agent runs them (blocking, D39):**
+
+```sh
+sudo make demo-block              # fake agent's rm attempt fails, COMMAND_BLOCKED fires
+sudo ./core/build/aw kernel --pid 4242 --block-cmd curl,wget --verbose
+```
+
+The deny list is `rules/blocked-commands` (one executable basename per line,
+`#` comments) plus any `--block-cmd NAME[,NAME...]` flags; `make watch` prompts
+for extras too. When the kernel runs the sensor with `bpf` in its LSM list, a
+deny-listed exec **never starts** — the exec returns EPERM and the agent sees
+"Operation not permitted". One-time enable (Ubuntu: `bpf` is compiled in but
+not active):
+
+```sh
+sudo $EDITOR /etc/default/grub    # GRUB_CMDLINE_LINUX_DEFAULT: add
+                                  #   lsm=landlock,lockdown,yama,integrity,apparmor,bpf
+sudo update-grub && sudo reboot   # then: cat /sys/kernel/security/lsm -> contains bpf
+```
+
+Without it the sensor prints a DEGRADED warning and falls back to
+kill-on-detect: the command starts, the sensor SIGKILLs it (exit 137 for the
+caller) — best effort, with a race window. Matching is per executable
+**basename** (no args, no regex); shell builtins never `exec`, so they are out
+of reach. Exit codes are unchanged: `1` means alerts (a blocked command is
+always an alert).
+
 **Scan a transcript / audit trail:**
 
 ```sh
@@ -191,7 +223,8 @@ rule ENV_DUMP_EGRESS "environment dumped then sent" high {
 
 - **Tools**: `bash` (transcript commands), `exec` (kernel argv), `file_edit`, `file_read`,
   `network`, `any`. **Fields**: `command`, `path`, `url`, `method`, `body_size`,
-  `tool`, `session`, `source`. A field the event lacks makes the comparison false; `!` applies after.
+  `tool`, `session`, `source`, `blocked` (D39, kernel-only: `"true"` when the exec was denied
+  by the block list). A field the event lacks makes the comparison false; `!` applies after.
 - **Operators**: `== != contains matches starts_with ends_with in > < >= <=` (ECMAScript regex,
   write `r"..."`). `~` expands to `$HOME` at evaluation.
 - `when/then ... within N events` (1..=1000): prime on `when`, fire once on `then` in the
@@ -235,6 +268,9 @@ by MIT-licensed loaders of GPL BPF programs.
   transcript-side until §14.2 resolution lands.
 - **Metadata-only sensing** — content-based detections (secret *values* in flight) are out of
   scope for the sensor by design.
+- **Blocking is basename-only (D39)** — the LSM deny map matches the exec'd binary's basename;
+  args and builtins (no exec) are out of reach. Without `lsm=...bpf` the fallback kill can lose
+  a race against very short commands; the DEGRADED warning says so at startup.
 - **Privilege requirement**: root (sudo password) — v1.0 keeps the
   interactive prompt. Note: on Ubuntu 24.04 the `setcap cap_bpf,...` route
   does not unlock tracepoint attach (kernel SAUCE patch; D29) — the

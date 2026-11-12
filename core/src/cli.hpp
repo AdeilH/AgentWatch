@@ -27,6 +27,7 @@ struct Options {
   std::map<std::int64_t, std::string> pid_names; // D31: --pid <pid>:<name> labels
   std::string name;                              // D31: --name, label for the agent tree
   std::string telemetry;                         // D32: --telemetry FILE (JSONL side-channel)
+  std::vector<std::string> block_cmds;           // D39: --block-cmd names (merged with rules dir)
 };
 
 [[nodiscard]] Result<Options> parse_args(int argc, const char *const *argv);

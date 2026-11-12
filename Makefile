@@ -10,7 +10,7 @@
 #   make stack   — the observability stack (docker/README.md)
 #   make ship    — tail a --telemetry file into Elasticsearch/ClickHouse
 
-.PHONY: build fmt lint test check eval demo demo-kernel exfil-demo watch e2e-kernel stack stack-down ship
+.PHONY: build fmt lint test check eval demo demo-kernel demo-block exfil-demo watch e2e-kernel stack stack-down ship
 
 # awpy resolves its imports relative to the repo, and pytest/ruff live in
 # the project venv — put both on PATH for every Python target below.
@@ -54,6 +54,13 @@ demo:
 # only 2 (usage/IO/privileges) is a real failure.
 demo-kernel:
 	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/fake-agent.sh || test $$? -eq 1
+
+# Block demo (D39, Linux, root): the agent's rm attempt must fail — refused
+# by the bpf LSM deny map when enabled, best-effort SIGKILL otherwise.
+# The deny list comes from rules/blocked-commands (auto-loaded). Exit 1 means
+# the COMMAND_BLOCKED alert fired — the point of the demo.
+demo-block:
+	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/blocked-agent.sh || test $$? -eq 1
 
 # Full exfil demo, one command, all on this machine (D24): collector +
 # kernel sensor + agent; prints alerts and the captured payload.

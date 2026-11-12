@@ -164,3 +164,23 @@ TEST_CASE("destructive rm: system paths are high, elsewhere is medium-wide (D38 
   CHECK(has(wide_hit, "DESTRUCTIVE_RM_WIDE"));
   CHECK(!has(wide_hit, "DESTRUCTIVE_RM"));
 }
+
+TEST_CASE("COMMAND_BLOCKED: kernel blocked execs fire, everything else stays quiet (D39)") {
+  aw::Event denied;
+  denied.ts = 1;
+  denied.session = "k";
+  denied.source = "kernel";
+  denied.tool = aw::Tool::Exec;
+  denied.command = "/usr/bin/rm";
+  denied.path = "/usr/bin/rm";
+  denied.blocked = true;
+  CHECK(has(fired(denied), "COMMAND_BLOCKED"));
+
+  auto transcript_denied = denied;
+  transcript_denied.source = "transcript"; // transcripts never carry kernel denies
+  CHECK(!has(fired(transcript_denied), "COMMAND_BLOCKED"));
+
+  auto normal = denied;
+  normal.blocked = false; // a plain exec, not a denial
+  CHECK(!has(fired(normal), "COMMAND_BLOCKED"));
+}

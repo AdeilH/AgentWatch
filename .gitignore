@@ -8,3 +8,4 @@ __pycache__/
 *.telemetry.jsonl
 tiered-memory.json
 .venv
+.zcode

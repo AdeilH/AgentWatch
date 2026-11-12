@@ -110,6 +110,13 @@ std::optional<Event> wire_to_event(const WireEvent &w, const std::string &sessio
     e.command = w.argv.empty() ? w.path : join_argv(w.argv);
     return e;
   }
+  if (w.kind == kEvDenied) { // D39: the LSM refused this exec — never ran
+    e.tool = Tool::Exec;
+    e.path = w.path;
+    e.command = w.path;
+    e.blocked = true;
+    return e;
+  }
   if (w.kind == kEvConnect) {
     e.tool = Tool::Network;
     e.url = format_endpoint(w.family, w.dst, w.port);

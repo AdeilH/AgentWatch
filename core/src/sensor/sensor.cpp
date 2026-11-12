@@ -16,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -24,6 +25,7 @@
 #include <bpf/libbpf.h>
 
 #include "audit.hpp"
+#include "enforce.hpp"
 #include "engine.hpp"
 #include "raw_to_event.hpp"
 #include "report.hpp"
@@ -102,11 +104,6 @@ std::optional<std::int64_t> proc_ppid(std::int64_t pid) {
   return ppid;
 }
 
-std::string basename_of(const std::string &p) {
-  const auto pos = p.find_last_of('/');
-  return pos == std::string::npos ? p : p.substr(pos + 1);
-}
-
 // D30: /proc/<pid>/comm — the task is alive when the ringbuf drains, so the
 // lookup lands in the same syscall window that produced the event.
 std::string proc_comm(std::int64_t pid) {
@@ -162,6 +159,8 @@ struct PumpCtx {
   std::string default_label;                      // D31: --name fallback for the whole agent tree
   std::map<std::int64_t, std::string> label_memo; // D31: ppid-chain hits, per session
   TelemetryWriter *telemetry = nullptr; // D32: JSONL side-channel (closed writer = disabled)
+  const std::set<std::string> *blocked_names = nullptr; // D39: deny-list basenames
+  bool kill_fallback = false; // D39: no bpf LSM — SIGKILL on detect instead of pre-exec deny
 };
 
 int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
@@ -196,13 +195,26 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   const auto &labels = ctx->labels != nullptr ? *ctx->labels : kNoLabels;
   event->agent =
       agent_label(static_cast<std::int64_t>(w.pid), labels, ctx->default_label, ctx->label_memo);
+  if (ctx->kill_fallback && event->tool == Tool::Exec && !w.argv.empty() &&
+      ctx->blocked_names->contains(basename_of(w.argv[0]))) {
+    // D39 degraded mode: the exec already happened — kill it and flag the
+    // event so COMMAND_BLOCKED fires. Unconditional stderr line: enforcement
+    // actions are always visible, not just under --verbose.
+    event->blocked = true;
+    std::cerr << "[blocked] kill-on-detect: SIGKILL pid " << w.pid << " (" << event_primary(*event)
+              << ")\n";
+    kill(static_cast<pid_t>(w.pid), SIGKILL);
+  }
   if (ctx->verbose) { // D28: live log of every normalized event
     std::cerr << "[event] pid=" << w.pid;
     if (!event->proc.empty())
       std::cerr << " proc=" << event->proc;
     if (!event->agent.empty())
       std::cerr << " agent=" << event->agent;
-    std::cerr << " " << tool_to_string(event->tool) << " " << event_primary(*event) << "\n";
+    std::cerr << " " << tool_to_string(event->tool) << " " << event_primary(*event);
+    if (event->blocked) // D39
+      std::cerr << " [BLOCKED]";
+    std::cerr << "\n";
   }
   ctx->telemetry->event(*event); // D32: no-op when no --telemetry file was given
   if (event->tool == Tool::Network)
@@ -234,6 +246,22 @@ std::string sensor_object_path() {
 } // namespace
 
 int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
+  // D39: block list = rules/blocked-commands + --block-cmd, resolved once.
+  const std::set<std::string> blocked =
+      blocked_set(load_blocked_commands(opts.rules_dir), opts.block_cmds);
+  const bool lsm_active = lsm_bpf_active();
+  const bool enforce_lsm = !blocked.empty() && lsm_active;
+  const bool kill_fallback = !blocked.empty() && !lsm_active;
+  if (kill_fallback)
+    std::cerr
+        << "aw kernel: WARNING: bpf LSM is not enabled - blocking is DEGRADED to kill-on-detect\n"
+           "  (the command starts before the kill lands; short commands may complete).\n"
+           "  True pre-exec denial: add 'bpf' to the lsm= kernel boot parameter, then reboot.\n";
+  if (opts.has_run && blocked.contains(basename_of(opts.run_cmd[0]))) { // D39: zero-race refusal
+    std::cerr << "aw kernel: refusing to run blocked command '" << opts.run_cmd[0] << "'\n";
+    return 2;
+  }
+
   TelemetryWriter telemetry; // D32: a closed writer no-ops; open() below enables it
   if (!opts.telemetry.empty()) {
     auto t = TelemetryWriter::open(opts.telemetry);
@@ -259,6 +287,16 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
     return 2;
   }
 
+  // D39: LSM programs refuse to load unless 'bpf' is in the active lsm list,
+  // so check_exec is excluded from the load unless we will actually enforce.
+  bpf_program *lsm_prog = bpf_object__find_program_by_name(obj.get(), "check_exec");
+  if (enforce_lsm && lsm_prog == nullptr) {
+    std::cerr << "aw kernel: " << obj_path << " has no check_exec program - rebuild sensor.bpf.o\n";
+    return 2;
+  }
+  if (lsm_prog != nullptr && !enforce_lsm)
+    bpf_program__set_autoload(lsm_prog, false);
+
   if (bpf_object__load(obj.get()) != 0) {
     if (errno == EPERM) {
       std::cerr
@@ -273,9 +311,19 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   std::vector<Link> links; // links must outlive the pump or probes detach
   for (bpf_program *prog = bpf_object__next_program(obj.get(), nullptr); prog != nullptr;
        prog = bpf_object__next_program(obj.get(), prog)) {
+    if (prog == lsm_prog) // D39: attached separately below, only when enforcing
+      continue;
     bpf_link *link = bpf_program__attach(prog);
     if (link == nullptr) {
       std::cerr << "aw kernel: attach failed for " << bpf_program__name(prog) << "\n";
+      return 2;
+    }
+    links.emplace_back(link);
+  }
+  if (enforce_lsm) { // D39: LSM hooks need their own attach call
+    bpf_link *link = bpf_program__attach_lsm(lsm_prog);
+    if (link == nullptr) {
+      std::cerr << "aw kernel: lsm attach failed for check_exec: " << strerror(errno) << "\n";
       return 2;
     }
     links.emplace_back(link);
@@ -284,8 +332,13 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   bpf_map *pids = bpf_object__find_map_by_name(obj.get(), "agent_pids");
   bpf_map *dropped = bpf_object__find_map_by_name(obj.get(), "dropped");
   bpf_map *events = bpf_object__find_map_by_name(obj.get(), "events");
+  bpf_map *deny_bins = bpf_object__find_map_by_name(obj.get(), "deny_bins");
   if (!pids || !dropped || !events) {
     std::cerr << "aw kernel: maps missing from object\n";
+    return 2;
+  }
+  if (enforce_lsm && !deny_bins) {
+    std::cerr << "aw kernel: deny_bins map missing from object - rebuild sensor.bpf.o\n";
     return 2;
   }
 
@@ -333,6 +386,20 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
       return 2;
     }
   }
+  if (enforce_lsm) { // D39: deny map seeded before any watched agent can exec
+    for (const auto &name : blocked) {
+      struct aw_deny_key key = {};
+      if (name.size() >= sizeof(key.name)) {
+        std::cerr << "aw kernel: warning: blocked name '" << name << "' is too long - skipped\n";
+        continue;
+      }
+      name.copy(key.name, sizeof(key.name) - 1);
+      if (bpf_map_update_elem(bpf_map__fd(deny_bins), &key, &one, BPF_ANY) != 0) {
+        std::cerr << "aw kernel: cannot seed deny_bins for '" << name << "'\n";
+        return 2;
+      }
+    }
+  }
 
   const std::int64_t child_pid = watch_pids.front(); // session named after the first
   const auto session_ticks = proc_start_ticks(child_pid);
@@ -360,7 +427,9 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
                    .labels = &labels,
                    .default_label = opts.name,
                    .label_memo = {},
-                   .telemetry = &telemetry};
+                   .telemetry = &telemetry,
+                   .blocked_names = &blocked,
+                   .kill_fallback = kill_fallback};
   RingBuf rb(ring_buffer__new(bpf_map__fd(events), on_sample, &pump_ctx, nullptr));
   if (!rb) {
     std::cerr << "aw kernel: ring_buffer__new failed\n";

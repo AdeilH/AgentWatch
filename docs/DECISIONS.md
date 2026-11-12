@@ -318,3 +318,35 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   sandbox VM, never against a host that holds state worth keeping.**
   **Backlog promotion: unlink/rename probes (§14.3) — this incident is
   the motivating case (the sensor would have seen the rm).**
+- **D39 blocking: deny-listed commands fail instead of running.** D30's
+  lesson was that detection alone lets the damage land; this is the
+  enforcement answer. Deny list = `rules/blocked-commands` (config-as-data,
+  one executable basename per line) + `--block-cmd` flags, merged by the
+  new `sensor/enforce.{hpp,cpp}` (also: LSM probe, seeding, set merge).
+  Enforcement is a `lsm/bprm_check_security` BPF LSM program: tgid in
+  `agent_pids` + basename(filename) in the new `deny_bins` map (zero-padded
+  64-byte keys, exact-byte lookup) → submit an `AW_EV_DENIED` wire record
+  (new kind, struct unchanged — `AW_WIRE_VERSION` stays 1) and return
+  `-EPERM`, so the exec itself fails and `sched_process_exec` never fires
+  (no duplicate event). Userspace maps kind 4 to an Exec event with
+  `blocked=true` (serialized only when true, so the contract goldens are
+  untouched); `COMMAND_BLOCKED` (high) is a text rule in `rules/kernel.aw`
+  gated on `source == "kernel" && blocked == "true"` — detection still
+  rule-as-data, D25 style. Kernel reality on this VM: `CONFIG_BPF_LSM=y`
+  but `bpf` is not in `CONFIG_LSM`, and LSM programs refuse to load without
+  it, so the loader excludes `check_exec` via
+  `bpf_program__set_autoload(false)` unless the list is non-empty AND
+  `/sys/kernel/security/lsm` contains `bpf` (attach needs the explicit
+  `bpf_program__attach_lsm`, skipped in the generic attach-all loop).
+  Degraded mode (list requested, no bpf LSM): loud stderr warning +
+  kill-on-detect — the exec event matches basename(argv[0]) userspace-side,
+  sets `blocked`, SIGKILLs the pid (race window; short commands may
+  complete). Zero-race special case: `--run` refuses the direct child
+  before fork (exit 2). Matches are per basename only — args, regexes and
+  shell builtins (no exec) are out of reach, documented in README.
+  Enabled for real after rebooting with
+  `lsm=landlock,lockdown,yama,integrity,apparmor,bpf`. Verified live both
+  ways: `sudo make demo-block` (agent's rm SIGKILLed, exit 137,
+  secret.txt survived, COMMAND_BLOCKED fired) and `make e2e-kernel`
+  extended with a second act asserting the block. Demos stay inside the
+  `demo/kernel/fakehome` sandbox per the D30 house rule.

@@ -79,6 +79,17 @@ TEST_CASE("attribution fields ride along only when known (D30/D31)") {
   CHECK(!aw::event_to_json(zero).contains("pid"));
 }
 
+TEST_CASE("blocked rides along only when true (D39)") {
+  auto e = make_event(Tool::Exec); // blocked defaults to false
+  CHECK(!aw::event_to_json(e).contains("blocked"));
+  e.blocked = true;
+  const auto j = aw::event_to_json(e);
+  CHECK(j["blocked"] == true);
+  const auto back = aw::event_from_json(j);
+  REQUIRE(back.has_value());
+  CHECK(back->blocked);
+}
+
 TEST_CASE("iso8601 timestamps") {
   CHECK(*aw::parse_iso8601("1970-01-01T00:00:00Z") == 0);
   CHECK(*aw::parse_iso8601("2025-03-01T10:00:02.000Z") == 1740823202);

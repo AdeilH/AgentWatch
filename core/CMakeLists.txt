@@ -43,6 +43,7 @@ add_library(awcore STATIC
   src/report.cpp
   src/score.cpp
   src/telemetry.cpp
+  src/sensor/enforce.cpp
   vendor/sha256.cpp
 )
 
@@ -80,6 +81,7 @@ add_executable(aw_tests
   tests/contract_test.cpp
   tests/rules_test.cpp
   tests/score_test.cpp
+  tests/enforce_test.cpp
   tests/watch_port_test.cpp
   tests/sha256_test.cpp
   tests/telemetry_test.cpp

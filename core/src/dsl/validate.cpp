@@ -9,9 +9,9 @@
 namespace aw::dsl {
 namespace {
 
-constexpr const char *RESERVED[] = {"tool",        "command",   "path",   "url",      "method",
-                                    "body_size",   "session",   "source", "contains", "matches",
-                                    "starts_with", "ends_with", "in"};
+constexpr const char *RESERVED[] = {"tool",      "command",     "path",      "url",     "method",
+                                    "body_size", "session",     "source",    "blocked", "contains",
+                                    "matches",   "starts_with", "ends_with", "in"};
 
 bool field_valid_for(Field f, ToolKey t) {
   if (t == ToolKey::Any)
@@ -28,6 +28,7 @@ bool field_valid_for(Field f, ToolKey t) {
   case Field::Tool:
   case Field::Session:
   case Field::Source:
+  case Field::Blocked:
     return true;
   }
   return false;
@@ -51,6 +52,8 @@ const char *field_name(Field f) {
     return "session";
   case Field::Source:
     return "source";
+  case Field::Blocked:
+    return "blocked";
   }
   return "?";
 }

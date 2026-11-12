@@ -20,7 +20,7 @@ enum class ToolKey { Bash, FileEdit, FileRead, Network, Exec, Any };
 [[nodiscard]] std::optional<ToolKey> toolkey_from_string(std::string_view s);
 [[nodiscard]] const char *toolkey_to_string(ToolKey t);
 
-enum class Field { Tool, Command, Path, Url, Method, BodySize, Session, Source };
+enum class Field { Tool, Command, Path, Url, Method, BodySize, Session, Source, Blocked };
 [[nodiscard]] std::optional<Field> field_from_string(std::string_view s);
 
 enum class Op { Eq, Ne, Contains, Matches, StartsWith, EndsWith, In, Gt, Lt, Ge, Le };

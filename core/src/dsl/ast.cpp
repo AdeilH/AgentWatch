@@ -75,6 +75,8 @@ std::optional<Field> field_from_string(std::string_view s) {
     return Field::Session;
   if (s == "source")
     return Field::Source;
+  if (s == "blocked")
+    return Field::Blocked;
   return std::nullopt;
 }
 

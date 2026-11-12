@@ -43,6 +43,8 @@ Value field_value(Field f, const Event &e) {
     return Value{e.session, std::nullopt};
   case Field::Source:
     return Value{e.source, std::nullopt};
+  case Field::Blocked: // D39: "true" only when set; otherwise no value -> false
+    return e.blocked ? Value{std::string("true"), std::nullopt} : Value{};
   }
   return Value{};
 }

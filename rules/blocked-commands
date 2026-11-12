@@ -1,0 +1,19 @@
+# D39: predetermined commands an agent tree may never run.
+# One executable basename per line (no paths, no args — the kernel matches the
+# exec'd binary's basename). '#' starts a comment; blank lines are ignored.
+# Add per-run entries with --block-cmd (repeatable, comma-separated ok).
+#
+# Matching is enforced by the bpf LSM deny map after reboot with
+# 'lsm=...bpf' (true pre-exec EPERM); without it the sensor degrades to
+# kill-on-detect (best effort, race window) — see README.
+#
+# Starter list: classic destructive/system binaries. Edit freely.
+rm
+dd
+mkfs
+mkfs.ext4
+fdisk
+wipefs
+shutdown
+reboot
+halt
