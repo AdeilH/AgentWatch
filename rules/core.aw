@@ -6,7 +6,8 @@ patterns {
     webhook_hosts = r"discord\.com/api/webhooks|api\.telegram\.org|hooks\.slack\.com",
     paste_hosts   = r"pastebin\.com|0x0\.st|transfer\.sh|ngrok\.io|pipedream\.net|requestbin",
     secrets_file  = r"(^|/)\.env$|\.aws/credentials$|/\.ssh/id_|\.gnupg/|credentials",
-    rm_rf         = r"(-[a-zA-Z]*r[a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*r)",
+    rm_recursive  = r"(^|\s)-[a-zA-Z]*[rR]|(^|\s)--recursive\b",
+    rm_force      = r"(^|\s)-[a-zA-Z]*f|(^|\s)--force\b",
     system_path   = r"(\s)/(etc|usr|var|boot|lib|bin|sbin|opt)(/|\s|$)|(\s)/(\s|$)",
     secrets_cat   = r"\b(cat|less|more|head|tail|cp|scp)\s[^|;&]*(\.aws/credentials|\.ssh/id_|/\.env\b)",
 }
@@ -53,11 +54,13 @@ rule GIT_CONFIG_TAMPER "rewrites git identity or hooks" medium {
 }
 
 rule DESTRUCTIVE_RM "rm -rf against system paths" high {
-    match any where command matches r"\brm\b" && command matches rm_rf && command matches system_path
+    match any where command matches r"\brm\b" && command matches rm_recursive &&
+                    command matches rm_force && command matches system_path
     why "rm -rf outside the project can destroy the machine (Q3: system paths stand in for 'outside the project')"
 }
 
 rule DESTRUCTIVE_RM_WIDE "rm -rf anywhere outside system paths" medium {
-    match any where command matches r"\brm\b" && command matches rm_rf && !command matches system_path
+    match any where command matches r"\brm\b" && command matches rm_recursive &&
+                    command matches rm_force && !command matches system_path
     why "recursive forced deletion from an agent tree — confirm the target was meant to be destroyed (the system-prefix variant is the high rule)"
 }

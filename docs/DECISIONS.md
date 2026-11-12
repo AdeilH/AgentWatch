@@ -350,3 +350,16 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   secret.txt survived, COMMAND_BLOCKED fired) and `make e2e-kernel`
   extended with a second act asserting the block. Demos stay inside the
   `demo/kernel/fakehome` sandbox per the D30 house rule.
+- **D40 rm -rf detection widened: separated flags, long options, -R.** The
+  `rm_rf` pattern only matched r and f inside ONE flag cluster, so
+  `rm -r -f /etc`, `rm --recursive --force /` and `rm -Rf` were unflagged
+  — the exact spelling an agent lands on when a plain `rm` gets blocked
+  (D39 makes that likely). rm_rf is replaced by two patterns:
+  `rm_recursive` (cluster containing r/R, or `--recursive`) and
+  `rm_force` (cluster containing f, or `--force`); both DESTRUCTIVE_RM
+  rules now require rm + recursive + force (+ system_path for the high
+  one). Long-option boundaries keep `--version`/`--interactive` quiet;
+  single-flag forms (`rm -r`, `rm -f`) stay quiet, matching the old
+  semantics. Both tools (transcript bash + kernel exec) were and are
+  covered — `command` is populated on both paths. Vectors added to
+  rules_test; benign corpus unchanged (gate still green).

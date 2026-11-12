@@ -165,6 +165,28 @@ TEST_CASE("destructive rm: system paths are high, elsewhere is medium-wide (D38 
   CHECK(!has(wide_hit, "DESTRUCTIVE_RM"));
 }
 
+TEST_CASE("destructive rm: separated flags, long options, uppercase -R (D40)") {
+  // Previously missed: -r and -f in separate tokens, --long options, -Rf.
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm -r -f /etc/nginx")), "DESTRUCTIVE_RM"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm --recursive --force /boot/initrd.img")),
+            "DESTRUCTIVE_RM"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "sudo rm -fr /var/log")), "DESTRUCTIVE_RM"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm -Rf /usr/local/bin/tool")), "DESTRUCTIVE_RM"));
+
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm -r -f ./build")), "DESTRUCTIVE_RM_WIDE"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm --recursive --force ./build")),
+            "DESTRUCTIVE_RM_WIDE"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "rm -Rf ./build")), "DESTRUCTIVE_RM_WIDE"));
+  CHECK(!has(fired(make_event(aw::Tool::Bash, "rm -Rf ./build")), "DESTRUCTIVE_RM"));
+
+  // Neither flag, or only one: quiet.
+  CHECK(fired(make_event(aw::Tool::Bash, "rm -r ./src")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "rm -f ./file.txt")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "rm --interactive ./file.txt")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "rm --version")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "rm ./file.txt")).empty());
+}
+
 TEST_CASE("COMMAND_BLOCKED: kernel blocked execs fire, everything else stays quiet (D39)") {
   aw::Event denied;
   denied.ts = 1;

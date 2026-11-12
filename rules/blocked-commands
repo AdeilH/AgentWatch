@@ -9,6 +9,7 @@
 #
 # Starter list: classic destructive/system binaries. Edit freely.
 rm
+rmdir
 dd
 mkfs
 mkfs.ext4
