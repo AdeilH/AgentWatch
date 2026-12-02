@@ -28,6 +28,7 @@ struct Options {
   std::string name;                              // D31: --name, label for the agent tree
   std::string telemetry;                         // D32: --telemetry FILE (JSONL side-channel)
   std::vector<std::string> block_cmds;           // D39: --block-cmd names (merged with rules dir)
+  std::string shim_dir;                          // D41: --shim-dir, message-shim scripts dir
 };
 
 [[nodiscard]] Result<Options> parse_args(int argc, const char *const *argv);

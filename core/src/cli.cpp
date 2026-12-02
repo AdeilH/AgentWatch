@@ -118,6 +118,12 @@ Result<Options> parse_args(int argc, const char *const *argv) {
           break;
         start = comma + 1;
       }
+    } else if (a == "--shim-dir") { // D41: shims that give the agent a readable denial
+      if (++i >= argc)
+        return Result<Options>::err("--shim-dir needs a value");
+      o.shim_dir = argv[i];
+      if (o.shim_dir.empty())
+        return Result<Options>::err("--shim-dir must not be empty");
     } else if (a == "--name") { // D31: default label for the agent tree
       if (++i >= argc)
         return Result<Options>::err("--name needs a value");
@@ -175,6 +181,8 @@ Result<Options> parse_args(int argc, const char *const *argv) {
       return Result<Options>::err("--watch-port is only valid with 'aw kernel'");
     if (!o.block_cmds.empty())
       return Result<Options>::err("--block-cmd is only valid with 'aw kernel'");
+    if (!o.shim_dir.empty())
+      return Result<Options>::err("--shim-dir is only valid with 'aw kernel'");
     if (!o.pid_names.empty() || !o.name.empty())
       return Result<Options>::err("--pid name labels / --name are only valid with 'aw kernel'");
     if (!o.telemetry.empty())
@@ -190,7 +198,8 @@ const char *usage_text() {
          "  aw scan   <events.jsonl | transcript.jsonl> [--rules DIR] [--audit-path F] [--json]\n"
          "  aw watch  <transcript.jsonl> [same flags]\n"
          "  aw kernel (--run <cmd...> | --pid <pid>[:name][,pid...]) [--name LABEL]\n"
-         "            [--watch-port N]... [--block-cmd NAME[,NAME...]]... [--verbose]\n"
+         "            [--watch-port N]... [--block-cmd NAME[,NAME...]]... [--shim-dir DIR]\n"
+         "            [--verbose]\n"
          "            [--telemetry FILE] [--rules DIR] [--audit-path F] [--json]\n"
          "            [--max-events N]\n"
          "  aw verify <audit.jsonl>\n"

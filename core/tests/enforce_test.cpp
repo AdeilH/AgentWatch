@@ -1,6 +1,7 @@
 // D39: block-list helpers — file parsing, set merge, LSM detection, basenames.
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -69,4 +70,67 @@ TEST_CASE("basename_of") {
   CHECK(aw::sensor::basename_of("rm") == "rm");
   CHECK(aw::sensor::basename_of("/bin/") == "");
   CHECK(aw::sensor::basename_of("a/b/c") == "c");
+}
+
+TEST_CASE("shim_paths_for joins the shim dir with each blocked name (D41)") {
+  const auto s = aw::sensor::shim_paths_for("/opt/aw-shims", {"rm", "dd", "wget"});
+  REQUIRE(s.size() == 3);
+  CHECK(s.contains("/opt/aw-shims/rm"));
+  CHECK(s.contains("/opt/aw-shims/dd"));
+  CHECK(s.contains("/opt/aw-shims/wget"));
+}
+
+TEST_CASE("shim_paths_for: empty dir is an empty set; joining is lexical (D41)") {
+  CHECK(aw::sensor::shim_paths_for("", {"rm"}).empty());
+
+  // Deliberately no canonicalization: bash execve's the literal PATH-entry
+  // string, so relative dirs and symlinks must survive byte-for-byte.
+  const auto rel = aw::sensor::shim_paths_for("rel-shims", {"rm"});
+  REQUIRE(rel.size() == 1);
+  CHECK(rel.contains("rel-shims/rm"));
+
+  const auto slash = aw::sensor::shim_paths_for("/opt/shims/", {"rm"});
+  REQUIRE(slash.size() == 1);
+  CHECK(slash.contains("/opt/shims/rm")); // trailing slashes normalized
+
+  const auto dot = aw::sensor::shim_paths_for("/a/b/../shims", {"rm"});
+  REQUIRE(dot.size() == 1);
+  CHECK(dot.contains("/a/b/../shims/rm")); // '..' kept: PATH-entry identity, not realpath
+}
+
+TEST_CASE("shim_paths_for skips names the deny map could never match (D41)") {
+  const std::string too_long(64, 'x'); // AW_DENY_NAME_LEN incl. NUL: 64 is already too long
+  const auto s = aw::sensor::shim_paths_for("/opt/aw-shims", {"rm", too_long});
+  REQUIRE(s.size() == 1);
+  CHECK(s.contains("/opt/aw-shims/rm"));
+}
+
+TEST_CASE("load_blocked_args: comments, blanks, trims, malformed, missing (D43)") {
+  const auto dir = write_file("blocked-args", "# header comment\n"
+                                              "\n"
+                                              "python3: rmtree, os.remove , os.unlink\n"
+                                              "  perl : unlink(  # trailing comment\n"
+                                              "no-colon-line\n"
+                                              "/bin/bad: pattern\n"
+                                              "empty:\n"
+                                              "   \n");
+  const auto pats = aw::sensor::load_blocked_args(dir.string());
+  REQUIRE(pats.size() == 2);
+  REQUIRE(pats.count("python3") == 1);
+  CHECK(pats.at("python3") == std::vector<std::string>{"rmtree", "os.remove", "os.unlink"});
+  REQUIRE(pats.count("perl") == 1);
+  CHECK(pats.at("perl") == std::vector<std::string>{"unlink("});
+  CHECK(aw::sensor::load_blocked_args("/nonexistent-aw-dir").empty());
+  fs::remove_all(dir);
+}
+
+TEST_CASE("arg_pattern_hit matches per basename inside joined argv (D43)") {
+  const std::map<std::string, std::vector<std::string>> m = {{"python3", {"rmtree", "os.remove"}}};
+  CHECK(*aw::sensor::arg_pattern_hit(m, "python3",
+                                     "python3 -c import shutil; shutil.rmtree('/x')") == "rmtree");
+  CHECK(*aw::sensor::arg_pattern_hit(m, "python3", "python3 -c import os; os.remove('/x')") ==
+        "os.remove");
+  CHECK(aw::sensor::arg_pattern_hit(m, "python3", "python3 -c print(1)") == nullptr);
+  CHECK(aw::sensor::arg_pattern_hit(m, "python", "python3 anything rmtree") == nullptr);
+  CHECK(aw::sensor::arg_pattern_hit(m, "ls", "ls -la rmtree") == nullptr);
 }

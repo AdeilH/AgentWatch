@@ -77,6 +77,17 @@ struct {
     __type(value, __u8);
 } deny_bins SEC(".maps");
 
+/* D41: allow_paths — full absolute paths exempt from the deny list, one per
+ * deny-listed name: the message shim (<shim-dir>/<name>). The shim prints a
+ * readable denial and exits 126; everything else (absolute paths, copies)
+ * still hits the basename backstop below. */
+struct {
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 64);
+    __type(key, struct aw_allow_key);
+    __type(value, __u8);
+} allow_paths SEC(".maps");
+
 /* Reserve + zero-init one record, or count the drop (§12.5). */
 static __always_inline struct aw_wire_event *reserve(__u8 kind) {
     struct aw_wire_event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);
@@ -133,19 +144,39 @@ int BPF_PROG(check_exec, struct linux_binprm *bprm) {
     if (!is_agent(tgid))
         return 0;
 
-    char full[AW_PATH_LEN];
+    /* full is zeroed before the str-read: the helper copies the string but
+     * does not guarantee zeroing the tail, and the D41 allow lookup compares
+     * the whole 256-byte key — stack garbage past the NUL would make an
+     * exact-byte match miss (D44). The zeroed tail also matches the
+     * userspace-seeded keys byte-for-byte. */
+    char full[AW_PATH_LEN] = {};
     const char *filename = BPF_CORE_READ(bprm, filename);
     bpf_probe_read_kernel_str(full, sizeof(full), filename);
 
-    /* basename via reset-on-slash scan; n stays within AW_DENY_NAME_LEN. */
-    struct aw_deny_key key = {};
-    int n = 0;
+    /* D41: exact-path allow first — a shim runs to deliver its denial; no
+     * event here, the sched_process_exec tracepoint reports it normally.
+     * full doubles as the key (char[AW_PATH_LEN], zero-padded by the
+     * str-read helper), keeping the probe within the 512-byte BPF stack. */
+    if (bpf_map_lookup_elem(&allow_paths, full))
+        return 0;
+
+    /* basename via one register-only scan + a helper read. Copying the
+     * basename through stack loops — whether key.name[n++] at a variable
+     * offset or full[start + k] into a constant one — creates stack states
+     * that genuinely differ per path, so the verifier's pruning fails and
+     * the program blows the 1M-insn budget the first time check_exec
+     * actually loads (bpf LSM active; degraded mode never verified it).
+     * Instead: find the basename start in a register, then read the basename
+     * straight from the source string into the key. bpf_probe_read_kernel_str
+     * zero-fills the remainder, matching the userspace-seeded exact-byte
+     * keys (first 64 bytes after the last '/'). D44. */
+    int start = 0;
     for (int i = 0; i < AW_PATH_LEN && full[i]; i++) {
         if (full[i] == '/')
-            n = 0;
-        else if (n < AW_DENY_NAME_LEN)
-            key.name[n++] = full[i];
+            start = i + 1;
     }
+    struct aw_deny_key key = {};
+    bpf_probe_read_kernel_str(key.name, sizeof(key.name), filename + start);
     if (!bpf_map_lookup_elem(&deny_bins, &key))
         return 0;
 

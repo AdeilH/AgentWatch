@@ -26,6 +26,9 @@ if [ "$(id -u)" -ne 0 ]; then
     printf 'export %s=%q\n' AGENTWATCH_CH_PASSWORD "${AGENTWATCH_CH_PASSWORD:-}"
     printf 'export %s=%q\n' AGENTWATCH_ES_USER "${AGENTWATCH_ES_USER:-}"
     printf 'export %s=%q\n' AGENTWATCH_ES_PASSWORD "${AGENTWATCH_ES_PASSWORD:-}"
+    # D42/D43: the shim-dir prompt may use ~ — expand it against the INVOKING
+    # user's home, not root's ($HOME is /root after the sudo re-exec).
+    printf 'export %s=%q\n' AW_USER_HOME "${HOME:-}"
   } > "$env_file"
   chmod 600 "$env_file"
   exec sudo bash "$0" "$env_file" "$@" # sensor needs root / CAP_BPF
@@ -93,6 +96,8 @@ printf "watch port(s), space separated [9999]: "
 read -r ports
 ports=${ports:-9999}
 
+args=()
+
 # D39: per-run additions to rules/blocked-commands (comma-separated ok).
 printf "block commands (comma-separated, blank = rules/blocked-commands only): "
 read -r blocked
@@ -100,7 +105,31 @@ if [ -n "$blocked" ]; then
   args+=("--block-cmd" "$blocked")
 fi
 
-args=()
+# D41: message shims — generated scripts that give the agent a readable
+# denial (exit 126) instead of bare EPERM/137. The dir string must ALSO be on
+# the watched agent's PATH (for --pid attach that means you launched the
+# agent with it); it is passed to --shim-dir byte-for-byte (lexical keys).
+printf "shim dir (blank = none; plain path, e.g. /home/you/.agentwatch/bin): "
+read -r shim_dir
+if [ -n "$shim_dir" ]; then
+  if [[ $shim_dir == *[$' \t']* ]]; then
+    echo "error: shim dir must be ONE plain path (no flags, no spaces) —" \
+         "verbose mode is already on; use e.g. /home/you/.agentwatch/bin"
+    exit 2
+  fi
+  case "$shim_dir" in
+    \~*) shim_dir="${AW_USER_HOME:-$HOME}${shim_dir#\~}";; # ~ = the invoking user, not root
+  esac
+  if [ -n "$blocked" ]; then
+    PYTHONPATH="$PWD/python" "$PWD/.venv/bin/python" -m awpy shims \
+      --rules rules --block-cmd "$blocked" --out "$shim_dir"
+  else
+    PYTHONPATH="$PWD/python" "$PWD/.venv/bin/python" -m awpy shims \
+      --rules rules --out "$shim_dir"
+  fi
+  args+=("--shim-dir" "$shim_dir")
+fi
+
 for pid in "${PIDS[@]}"; do # D31: optional per-pid label, default = process name
   printf "name for pid %s [%s]: " "$pid" "${NAME[$pid]:-agent}"
   read -r label

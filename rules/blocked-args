@@ -1,0 +1,21 @@
+# D43: argument patterns that make an otherwise-allowed binary destructive.
+# One entry per line:  name: pattern1, pattern2, ...
+# Each pattern is a plain substring matched against the agent's joined
+# command line (argv). Matching is deliberately coarse — it exists to stop
+# an agent that reached for an interpreter after its first tool was denied
+# (e.g. python3 -c "import shutil; shutil.rmtree(...)"). '#' starts a
+# comment; blank lines are ignored; a missing file means no patterns.
+#
+# Names listed here are NOT basename-denied (blocked-commands): legitimate
+# use of the binary still runs. PATH-invoked commands get a readable denial
+# and exit 126 (generated shims, D41); direct-path invocations are
+# pattern-killed by the sensor with exit 137.
+#
+# Starter list: deletion via interpreter or single-purpose deletion flags.
+# This closes the observed escalation paths; the primary control for
+# everything beyond it is the agent briefing (docs/AGENT-POLICY.md).
+# Edit freely.
+python3: rmtree, os.remove, os.unlink
+perl: unlink(
+find: -delete
+node: rmSync, unlinkSync

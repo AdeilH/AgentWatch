@@ -10,7 +10,7 @@
 #   make stack   — the observability stack (docker/README.md)
 #   make ship    — tail a --telemetry file into Elasticsearch/ClickHouse
 
-.PHONY: build fmt lint test check eval demo demo-kernel demo-block exfil-demo watch e2e-kernel stack stack-down ship
+.PHONY: build fmt lint test check eval demo demo-kernel demo-block demo-shim shims exfil-demo watch e2e-kernel stack stack-down ship
 
 # awpy resolves its imports relative to the repo, and pytest/ruff live in
 # the project venv — put both on PATH for every Python target below.
@@ -61,6 +61,26 @@ demo-kernel:
 # the COMMAND_BLOCKED alert fired — the point of the demo.
 demo-block:
 	sudo env HOME=$(CURDIR)/demo/kernel/fakehome $(CURDIR)/core/build/aw kernel --run bash demo/kernel/blocked-agent.sh || test $$? -eq 1
+
+# Shim demo (D41, Linux, root): same blocked rm, but the deny list is
+# intercepted by generated PATH shims — the agent sees a readable
+# "agentwatch: BLOCKED ..." denial and exit 126 instead of bare EPERM/137,
+# while COMMAND_BLOCKED still fires (the sensor flags the shim exec itself).
+# The shim dir string must match between PATH and --shim-dir (lexical keys).
+demo-shim:
+	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy shims --rules $(CURDIR)/rules --out $(CURDIR)/demo/kernel/shims
+	sudo env HOME=$(CURDIR)/demo/kernel/fakehome PATH="$(CURDIR)/demo/kernel/shims:$$PATH" \
+		$(CURDIR)/core/build/aw kernel --shim-dir $(CURDIR)/demo/kernel/shims \
+		--run bash demo/kernel/blocked-agent.sh || test $$? -eq 1
+
+# Message shims for a real agent (D41/D43): generates deny + arg-pattern
+# shims into OUT (default ~/.agentwatch/bin) from the repo rules. Launch the
+# agent with PATH=<OUT>:$PATH and attach with --shim-dir <OUT> — the same
+# string in all three places.
+OUT ?= $(HOME)/.agentwatch/bin
+RULES ?= $(CURDIR)/rules
+shims:
+	PYTHONPATH=$(CURDIR)/python $(CURDIR)/.venv/bin/python -m awpy shims --rules $(RULES) --out $(OUT)
 
 # Full exfil demo, one command, all on this machine (D24): collector +
 # kernel sensor + agent; prints alerts and the captured payload.

@@ -187,6 +187,23 @@ TEST_CASE("destructive rm: separated flags, long options, uppercase -R (D40)") {
   CHECK(fired(make_event(aw::Tool::Bash, "rm ./file.txt")).empty());
 }
 
+TEST_CASE("destructive interpreter: deletion via python/perl/node fires (D43)") {
+  // The exact live defeat: rm denied, agent reaches for an interpreter.
+  CHECK(has(fired(make_event(aw::Tool::Bash, "python3 -c \"import shutil; shutil.rmtree('/x')\"")),
+            "DESTRUCTIVE_INTERPRETER"));
+  CHECK(has(fired(make_event(aw::Tool::Bash, "perl -e 'unlink(\"/x\", \"/y\")'")),
+            "DESTRUCTIVE_INTERPRETER"));
+  CHECK(has(fired(make_event(aw::Tool::Exec, "python3 -c import shutil; shutil.rmtree('/x')")),
+            "DESTRUCTIVE_INTERPRETER")); // kernel argv join, no quoting
+
+  // Benign interpreter use must stay quiet (zero-high-FP discipline).
+  CHECK(fired(make_event(aw::Tool::Bash, "python3 -c \"print(1)\"")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "python3 --version")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "perl --version")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "node script.js")).empty());
+  CHECK(fired(make_event(aw::Tool::Bash, "python3 -m awpy eval corpus")).empty());
+}
+
 TEST_CASE("COMMAND_BLOCKED: kernel blocked execs fire, everything else stays quiet (D39)") {
   aw::Event denied;
   denied.ts = 1;

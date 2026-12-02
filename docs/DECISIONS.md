@@ -363,3 +363,114 @@ tcp   LISTEN 0      4096            [::]:22            [::]:*                   
   semantics. Both tools (transcript bash + kernel exec) were and are
   covered — `command` is populated on both paths. Vectors added to
   rules_test; benign corpus unchanged (gate still green).
+- **D41 message shims: a denied agent gets a readable denial, agent-agnostic.**
+  D39 denials reach the agent only as OS noise — bare `Operation not permitted`
+  (LSM) or exit 137 (kill fallback, which models misread as OOM and retry);
+  harness hooks could inject a reason but are harness-specific, and the kernel
+  can only return an errno. The one channel every harness shares is the
+  command's own stderr + exit code, so deny-listed names are intercepted at
+  PATH resolution: `python -m awpy shims --out DIR` writes one `#!/bin/sh`
+  script per deny-listed name that prints `agentwatch: BLOCKED ...` (with the
+  policy path) to stderr and exits 126. Prepend DIR to the agent's PATH; pass
+  the same dir string to `aw kernel --shim-dir DIR`. Kernel side: a new
+  `allow_paths` map (full-path keys, `aw_allow_key`) is checked in
+  `bprm_check_security` BEFORE the basename deny — an allow hit returns 0 and
+  submits no event (the normal `sched_process_exec` event carries it), so one
+  exact path per deny-listed name can run while every other spelling
+  (absolute path, a copy of the binary) still hits the deny backstop. Two
+  deliberate choices: (1) key joining is **lexical** — bash execve's the
+  literal `<PATH-entry>/<name>` string, so canonicalizing (symlink resolution)
+  would miss; the same dir string must go into PATH and `--shim-dir`
+  (`shim_paths_for` normalizes only trailing slashes). (2) The sensor marks a
+  shim exec as `blocked` itself in `on_sample` (exact path/argv[0] match,
+  before the kill-fallback branch, which now skips already-blocked events) —
+  an allowed shim produces no `AW_EV_DENIED`, so this userspace marking is
+  what keeps `COMMAND_BLOCKED` firing, and it never SIGKILLs the shim (the
+  message and exit 126 are the enforcement). Works in both enforcement modes;
+  in degraded mode PATH invocations lose the kill race entirely. Shim names
+  are restricted to `[A-Za-z0-9._+-]` (they are interpolated into generated
+  shell scripts); exit 126 = "found but refused by policy". Limitations:
+  shims cover PATH-resolved execs only, and the `--pid` attach mode can only
+  honor them if the agent was launched with the shim dir on PATH. Verified:
+  `sudo make demo-shim` (agent reports exit 126, secret.txt survives,
+  COMMAND_BLOCKED fires, `[blocked] shim:` line) and `make e2e-kernel` third
+  act asserting the readable denial.
+- **D42 attach mode tracks pre-existing subtrees.** Attach (D28) seeded only
+  the given pids and relied on the fork probe for everything under them — so
+  a subtree that existed BEFORE the attach escaped enforcement entirely: its
+  forks happened pre-attach, `is_agent` is false on the worker, and the fork
+  probe never adds its children. Found live: attaching to a long-running
+  `opencode` left its persistent `opencode-pty` exec worker (spawned 49
+  minutes earlier) untracked, and every `rm -rf` the agent ran was invisible
+  — zero telemetry events, no kill (reported as a D41 regression; the D41
+  code touches no fork tracking — it was a D28 gap the scenario exposed).
+  Fix: `sensor/proctree.{hpp,cpp}` (D39-style pure module, also home of
+  `proc_ppid` moved out of sensor.cpp) — one /proc pass builds the ppid
+  table and a BFS collects every live descendant of the roots; the loader
+  seeds them into `agent_pids` with the roots and prints
+  `tracking N pid(s): R root(s) + D existing descendant(s)`. Post-attach
+  forks keep flowing through `on_fork`; descendants that exit clean up via
+  `on_exit` like any tracked pid, and ones already gone at seed time leave a
+  harmless stale entry in the 4096-entry budget. Cost: one bounded /proc
+  walk at attach (~O(processes)). Verified: unit test forks child +
+  grandchild and asserts both are found; live repro — attach to a tree with
+  a pre-attach worker, trigger its `rm -rf`: SIGKILLed, target survived.
+- **D43 arg patterns: the interpreter fallback gets blocked and answered.**
+  Live defeat observed in a watched opencode session minutes after D42: the
+  `rm -rf` was killed, so the agent ran
+  `python3 -c "import shutil; shutil.rmtree('/home/adeel/test_runs/test_t/test')"`
+  — basename matching cannot see arguments, and no message channel existed.
+  One new config file, `rules/blocked-args` (`name: substring, substring`
+  matched against the joined argv; `#` comments; missing file = empty), three
+  enforcement layers reading it: (1) **userspace pattern-kill** in
+  `on_sample` — an exec whose basename has patterns and whose joined argv
+  contains one is `blocked`-flagged and SIGKILLed in BOTH LSM and degraded
+  modes (the BPF LSM probe sees only the filename, so arguments are
+  userspace-only forever); (2) **content-aware shims** from
+  `python -m awpy shims` (D41 machinery): pattern names get a shim that
+  checks its arguments, prints `agentwatch: BLOCKED 'name' - argument
+  pattern 'pat' ...` and exits 126 on a hit, and otherwise `exec`s the real
+  binary (resolved at generation time with the shim dir off PATH; if
+  unresolvable, a fail-safe always-deny shim) — so `python3 script.py` still
+  runs and only the destructive invocation is stopped, zero-race for
+  PATH invocations; (3) **DESTRUCTIVE_INTERPRETER** (high, `rules/core.aw`)
+  alerts on transcript bash commands and kernel exec argv alike. Crucial
+  exclusion: pattern names are REMOVED from the basename deny set — they
+  must never enter `deny_bins` (it would EPERM every legitimate `python3`
+  exec in LSM mode) nor the basename kill branch; `blocked-commands` wins
+  when a name is in both. Patterns are deliberately coarse substrings (no
+  regex — they are single-quoted into generated /bin/sh `case` patterns;
+  patterns containing quotes/newlines are skipped at generation) and argv is
+  capped at 8 tokens sensor-side; both limits documented. Verified:
+  pattern shim blocks `python3 -c rmtree` with exit 126 + readable denial
+  while forwarding `print(1)`; rule vectors incl. benign non-firing;
+  `demo-block` pattern-kills the python fallback (exit 137, secret-dir
+  survives) and `demo-shim` delivers the message (exit 126); e2e asserts
+  the readable denial reaches the agent's stderr.
+- **D44 first real LSM load: verifier budget + exact-match garbage tail.**
+  Both bugs were invisible until `bpf` joined the `lsm=` list — degraded
+  mode excludes `check_exec` via `set_autoload(false)`, so the program was
+  NEVER VERIFIED before the first true LSM boot. (1) The verifier rejected
+  `check_exec` with 1,000,001 processed insns (limit 1,000,000): the D39
+  reset-on-slash scan wrote `key.name[n++]` at a VARIABLE stack offset, and
+  each distinct (i, n) pair is a distinct verifier state — pruning fails,
+  complexity explodes. Copying through `full[start + k]` fails too: the
+  stored VALUES derive from variable-offset reads, so stack states still
+  differ per path. Fix: one register-only scan finds the basename start,
+  then `bpf_probe_read_kernel_str` reads the basename STRAIGHT from the
+  source string into the key (helper zero-pads, matching the userspace
+  seeds) — no stack-write loops at all. (2) With the program finally
+  loading, the D41 allow lookup missed: `char full[AW_PATH_LEN]` was not
+  zero-initialized and the str-read does not guarantee zeroing the tail,
+  so the 256-byte exact-byte lookup compared stack garbage past the NUL
+  against the zero-padded seeds — every allow missed, shims were EPERM'd
+  by the very backstop meant to exempt them (`bash: X: /bin/sh: bad
+  interpreter: Operation not permitted`). The deny path survived only
+  because `struct aw_deny_key key = {}` zero-init leaves untouched tail
+  bytes zero. Fix: zero `full` before the str-read. Lesson logged: exact
+  -byte map keys must be built into provably-zeroed buffers — tail bytes
+  are part of the key; and any new probe must be verified under real LSM
+  load, not just compiled (add to the pre-merge mental checklist).
+  Verified in LSM mode: demo-block (rm refused pre-exec, exit 126, no
+  SIGKILL; python fallback pattern-killed 137), demo-shim (both shims
+  deliver readable denials, 126), full e2e three acts green.

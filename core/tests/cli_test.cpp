@@ -122,3 +122,17 @@ TEST_CASE("--block-cmd rejects paths, empties, and non-kernel modes (D39)") {
       "7",  "--block-cmd", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"};
   CHECK(!aw::parse_args(6, long_name).is_ok()); // 65 chars: can never match a kernel key
 }
+
+TEST_CASE("--shim-dir parses and is kernel-mode only (D41)") {
+  const char *argv[] = {"aw", "kernel", "--pid", "7", "--shim-dir", "/opt/aw-shims", "--verbose"};
+  auto o = parse_ok(7, argv);
+  CHECK(o.shim_dir == "/opt/aw-shims");
+  CHECK(o.verbose);
+
+  const char *missing[] = {"aw", "kernel", "--pid", "7", "--shim-dir"};
+  CHECK(!aw::parse_args(5, missing).is_ok());
+  const char *empty[] = {"aw", "kernel", "--pid", "7", "--shim-dir", ""};
+  CHECK(!aw::parse_args(6, empty).is_ok());
+  const char *scan[] = {"aw", "scan", "f.jsonl", "--shim-dir", "/opt/aw-shims"};
+  CHECK(!aw::parse_args(5, scan).is_ok());
+}

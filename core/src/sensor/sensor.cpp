@@ -27,6 +27,7 @@
 #include "audit.hpp"
 #include "enforce.hpp"
 #include "engine.hpp"
+#include "proctree.hpp"
 #include "raw_to_event.hpp"
 #include "report.hpp"
 #include "score.hpp"
@@ -86,24 +87,6 @@ std::optional<std::string> proc_cwd(std::int64_t pid) {
   return std::string(buf, static_cast<std::size_t>(n));
 }
 
-// Field 4 of /proc/<pid>/stat; parsed after the last ')' so a comm containing
-// spaces cannot shift the fields.
-std::optional<std::int64_t> proc_ppid(std::int64_t pid) {
-  std::ifstream f("/proc/" + std::to_string(pid) + "/stat");
-  if (!f)
-    return std::nullopt;
-  const std::string data((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-  const auto paren = data.rfind(')');
-  if (paren == std::string::npos)
-    return std::nullopt;
-  std::istringstream ss(data.substr(paren + 1));
-  std::string state;
-  std::int64_t ppid = 0;
-  if (!(ss >> state >> ppid) || ppid <= 0)
-    return std::nullopt;
-  return ppid;
-}
-
 // D30: /proc/<pid>/comm — the task is alive when the ringbuf drains, so the
 // lookup lands in the same syscall window that produced the event.
 std::string proc_comm(std::int64_t pid) {
@@ -161,6 +144,9 @@ struct PumpCtx {
   TelemetryWriter *telemetry = nullptr; // D32: JSONL side-channel (closed writer = disabled)
   const std::set<std::string> *blocked_names = nullptr; // D39: deny-list basenames
   bool kill_fallback = false; // D39: no bpf LSM — SIGKILL on detect instead of pre-exec deny
+  const std::set<std::string> *shim_paths = nullptr; // D41: exact shim-script paths
+  const std::map<std::string, std::vector<std::string>> *arg_patterns =
+      nullptr; // D43: argv substrings per basename
 };
 
 int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
@@ -195,7 +181,37 @@ int on_sample(void *raw_ctx, void *data, [[maybe_unused]] unsigned long size) {
   const auto &labels = ctx->labels != nullptr ? *ctx->labels : kNoLabels;
   event->agent =
       agent_label(static_cast<std::int64_t>(w.pid), labels, ctx->default_label, ctx->label_memo);
-  if (ctx->kill_fallback && event->tool == Tool::Exec && !w.argv.empty() &&
+  if (ctx->shim_paths != nullptr && event->tool == Tool::Exec &&
+      (ctx->shim_paths->contains(w.path) ||
+       (!w.argv.empty() && ctx->shim_paths->contains(w.argv[0])))) {
+    // D41: the exec was routed to a message shim — the agent gets a readable
+    // denial on its own stderr plus exit 126, so no enforcement here (a kill
+    // would only race the message). Flag the event so COMMAND_BLOCKED still
+    // fires: in LSM mode no AW_EV_DENIED exists for an allowed shim.
+    event->blocked = true;
+    std::cerr << "[blocked] shim: deny-listed command routed to shim (" << event_primary(*event)
+              << ")\n";
+  }
+  if (ctx->arg_patterns != nullptr && !ctx->arg_patterns->empty() && !event->blocked &&
+      event->tool == Tool::Exec && !w.argv.empty()) {
+    // D43: interpreter fallback — the basename layer passed (e.g. python3 is
+    // allowed), but the argv makes the call destructive. Kill in BOTH modes:
+    // the LSM probe cannot see arguments. PATH-invoked commands never get
+    // here (their shim already denied them with a message + exit 126).
+    std::string joined = w.argv[0];
+    for (std::size_t i = 1; i < w.argv.size(); ++i) {
+      joined += ' ';
+      joined += w.argv[i];
+    }
+    if (const std::string *pat =
+            arg_pattern_hit(*ctx->arg_patterns, basename_of(w.argv[0]), joined)) {
+      event->blocked = true;
+      std::cerr << "[blocked] pattern '" << *pat << "': SIGKILL pid " << w.pid << " ("
+                << event_primary(*event) << ")\n";
+      kill(static_cast<pid_t>(w.pid), SIGKILL);
+    }
+  }
+  if (ctx->kill_fallback && !event->blocked && event->tool == Tool::Exec && !w.argv.empty() &&
       ctx->blocked_names->contains(basename_of(w.argv[0]))) {
     // D39 degraded mode: the exec already happened — kill it and flag the
     // event so COMMAND_BLOCKED fires. Unconditional stderr line: enforcement
@@ -247,8 +263,22 @@ std::string sensor_object_path() {
 
 int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   // D39: block list = rules/blocked-commands + --block-cmd, resolved once.
-  const std::set<std::string> blocked =
+  const std::set<std::string> deny_names =
       blocked_set(load_blocked_commands(opts.rules_dir), opts.block_cmds);
+  // D43: arg patterns own their names — python3 must stay runnable, so they
+  // are excluded from the basename deny set (map seed + kill branch) and
+  // enforced by the pattern layer instead (shim / userspace pattern-kill).
+  const auto arg_patterns = load_blocked_args(opts.rules_dir);
+  std::set<std::string> blocked = deny_names;
+  for (const auto &[name, pats] : arg_patterns)
+    blocked.erase(name);
+  // D41: shim scripts that deliver a readable denial (allow-map keys + the
+  // userspace marker that keeps COMMAND_BLOCKED firing for shim execs).
+  // D43: pattern names get shims too (content-aware variants).
+  std::set<std::string> shim_src = blocked;
+  for (const auto &[name, pats] : arg_patterns)
+    shim_src.insert(name);
+  const std::set<std::string> shims = shim_paths_for(opts.shim_dir, shim_src);
   const bool lsm_active = lsm_bpf_active();
   const bool enforce_lsm = !blocked.empty() && lsm_active;
   const bool kill_fallback = !blocked.empty() && !lsm_active;
@@ -256,7 +286,17 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
     std::cerr
         << "aw kernel: WARNING: bpf LSM is not enabled - blocking is DEGRADED to kill-on-detect\n"
            "  (the command starts before the kill lands; short commands may complete).\n"
-           "  True pre-exec denial: add 'bpf' to the lsm= kernel boot parameter, then reboot.\n";
+           "  True pre-exec denial: add 'bpf' to the lsm= kernel boot parameter, then reboot.\n"
+           "  Shims (--shim-dir) still deliver a readable denial for PATH invocations.\n";
+  if (!opts.shim_dir.empty() && shim_src.empty())
+    std::cerr << "aw kernel: warning: --shim-dir given but the deny list is empty - no shims\n";
+  for (const auto &p : shims) {
+    std::error_code ec;
+    if (!std::filesystem::exists(p, ec))
+      std::cerr << "aw kernel: warning: shim '" << p
+                << "' does not exist - run "
+                   "'python -m awpy shims --out <dir>' to generate, then prepend it to PATH\n";
+  }
   if (opts.has_run && blocked.contains(basename_of(opts.run_cmd[0]))) { // D39: zero-race refusal
     std::cerr << "aw kernel: refusing to run blocked command '" << opts.run_cmd[0] << "'\n";
     return 2;
@@ -333,12 +373,17 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
   bpf_map *dropped = bpf_object__find_map_by_name(obj.get(), "dropped");
   bpf_map *events = bpf_object__find_map_by_name(obj.get(), "events");
   bpf_map *deny_bins = bpf_object__find_map_by_name(obj.get(), "deny_bins");
+  bpf_map *allow_paths = bpf_object__find_map_by_name(obj.get(), "allow_paths");
   if (!pids || !dropped || !events) {
     std::cerr << "aw kernel: maps missing from object\n";
     return 2;
   }
   if (enforce_lsm && !deny_bins) {
     std::cerr << "aw kernel: deny_bins map missing from object - rebuild sensor.bpf.o\n";
+    return 2;
+  }
+  if (enforce_lsm && !shims.empty() && !allow_paths) {
+    std::cerr << "aw kernel: allow_paths map missing from object - rebuild sensor.bpf.o\n";
     return 2;
   }
 
@@ -377,6 +422,14 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
       std::cerr << "aw kernel: none of the given pids are running\n";
       return 2;
     }
+    // D42: subtrees that existed before attach are invisible to the fork
+    // probe — their forks happened pre-attach, so an agent worker spawned
+    // earlier (e.g. a persistent PTY shell) would escape enforcement. Walk
+    // /proc once and track every existing descendant too.
+    const auto descendants = existing_descendants(watch_pids);
+    watch_pids.insert(watch_pids.end(), descendants.begin(), descendants.end());
+    std::cerr << "aw kernel: tracking " << watch_pids.size() << " pid(s): " << opts.pids.size()
+              << " root(s) + " << descendants.size() << " existing descendant(s)\n";
   }
   const __u8 one = 1;
   for (const std::int64_t pid : watch_pids) {
@@ -396,6 +449,18 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
       name.copy(key.name, sizeof(key.name) - 1);
       if (bpf_map_update_elem(bpf_map__fd(deny_bins), &key, &one, BPF_ANY) != 0) {
         std::cerr << "aw kernel: cannot seed deny_bins for '" << name << "'\n";
+        return 2;
+      }
+    }
+    for (const auto &p : shims) { // D41: exempt the shims so they can speak
+      struct aw_allow_key key = {};
+      if (p.size() >= sizeof(key.path)) {
+        std::cerr << "aw kernel: warning: shim path '" << p << "' is too long - skipped\n";
+        continue;
+      }
+      p.copy(key.path, sizeof(key.path) - 1);
+      if (bpf_map_update_elem(bpf_map__fd(allow_paths), &key, &one, BPF_ANY) != 0) {
+        std::cerr << "aw kernel: cannot seed allow_paths for '" << p << "'\n";
         return 2;
       }
     }
@@ -429,7 +494,9 @@ int run_kernel(const Options &opts, const dsl::RuleSet &rules) {
                    .label_memo = {},
                    .telemetry = &telemetry,
                    .blocked_names = &blocked,
-                   .kill_fallback = kill_fallback};
+                   .kill_fallback = kill_fallback,
+                   .shim_paths = &shims,
+                   .arg_patterns = &arg_patterns};
   RingBuf rb(ring_buffer__new(bpf_map__fd(events), on_sample, &pump_ctx, nullptr));
   if (!rb) {
     std::cerr << "aw kernel: ring_buffer__new failed\n";

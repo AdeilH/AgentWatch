@@ -5,6 +5,17 @@
 
 namespace aw::sensor {
 
+namespace {
+std::string trim(std::string s) {
+  while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back())))
+    s.pop_back();
+  std::size_t start = 0;
+  while (start < s.size() && std::isspace(static_cast<unsigned char>(s[start])))
+    ++start;
+  return s.substr(start);
+}
+} // namespace
+
 std::vector<std::string> load_blocked_commands(const std::string &rules_dir) {
   std::vector<std::string> names;
   std::ifstream f(rules_dir + "/blocked-commands");
@@ -24,6 +35,49 @@ std::vector<std::string> load_blocked_commands(const std::string &rules_dir) {
   return names;
 }
 
+std::map<std::string, std::vector<std::string>> load_blocked_args(const std::string &rules_dir) {
+  std::map<std::string, std::vector<std::string>> out;
+  std::ifstream f(rules_dir + "/blocked-args");
+  std::string line;
+  while (std::getline(f, line)) {
+    const auto comment = line.find('#'); // '#' starts a comment, even mid-line
+    if (comment != std::string::npos)
+      line.resize(comment);
+    const auto colon = line.find(':');
+    if (colon == std::string::npos)
+      continue; // malformed: no name/pattern separator
+    const std::string name = trim(line.substr(0, colon));
+    if (name.empty() || name.find('/') != std::string::npos)
+      continue; // must be a basename, like the deny list
+    std::vector<std::string> pats;
+    std::size_t start = colon + 1;
+    while (start <= line.size()) {
+      const auto comma = line.find(',', start);
+      auto pat =
+          trim(line.substr(start, comma == std::string::npos ? std::string::npos : comma - start));
+      if (!pat.empty())
+        pats.push_back(pat);
+      if (comma == std::string::npos)
+        break;
+      start = comma + 1;
+    }
+    if (!pats.empty())
+      out[name] = pats;
+  }
+  return out;
+}
+
+const std::string *arg_pattern_hit(const std::map<std::string, std::vector<std::string>> &patterns,
+                                   const std::string &basename, const std::string &joined) {
+  const auto it = patterns.find(basename);
+  if (it == patterns.end())
+    return nullptr;
+  for (const auto &pat : it->second)
+    if (joined.find(pat) != std::string::npos)
+      return &pat;
+  return nullptr;
+}
+
 std::set<std::string> blocked_set(const std::vector<std::string> &file_names,
                                   const std::vector<std::string> &cli_names) {
   std::set<std::string> out;
@@ -31,6 +85,26 @@ std::set<std::string> blocked_set(const std::vector<std::string> &file_names,
     out.insert(n);
   for (const auto &n : cli_names)
     out.insert(n);
+  return out;
+}
+
+std::set<std::string> shim_paths_for(const std::string &shim_dir,
+                                     const std::set<std::string> &blocked) {
+  std::set<std::string> out;
+  if (shim_dir.empty())
+    return out;
+  // Deliberately lexical (D41): bash execve's <PATH-entry>/<name> verbatim,
+  // so the allow keys must be the same literal string, not a canonicalized
+  // one (symlinked dirs would otherwise miss). Only trailing slashes are
+  // normalized; the same dir string goes into --shim-dir and the agent PATH.
+  std::string base = shim_dir;
+  while (base.size() > 1 && base.back() == '/')
+    base.pop_back();
+  for (const auto &name : blocked) {
+    if (name.size() >= 64) // AW_DENY_NAME_LEN incl. NUL: deny seeding skips these too
+      continue;
+    out.insert(base == "/" ? "/" + name : base + "/" + name);
+  }
   return out;
 }
 

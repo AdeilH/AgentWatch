@@ -47,3 +47,10 @@ struct aw_path_scratch {
 struct aw_deny_key {
   char name[AW_DENY_NAME_LEN];
 };
+
+/* D41: key of the allow_paths map — the full absolute shim-script path,
+ * zero-padded. Exact-byte lookup; checked before the deny map so a blocked
+ * basename may run as a message shim under one exact path only. */
+struct aw_allow_key {
+  char path[AW_PATH_LEN];
+};

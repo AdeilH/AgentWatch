@@ -29,7 +29,14 @@ harness admits to) and the **kernel** (what actually happened, harness-agnostic)
   tree cannot run: a `bpf` LSM probe (`lsm/bprm_check_security` + seeded deny map) fails the
   exec itself with EPERM when the kernel has `lsm=...bpf`; without it the sensor degrades to
   kill-on-detect (SIGKILL on the exec event, race window) with a loud warning. Either way the
-  agent gets a failure and `COMMAND_BLOCKED` (high) fires.
+  agent gets a failure and `COMMAND_BLOCKED` (high) fires. **Message shims (D41)** make the
+  denial readable and agent-agnostic: generated PATH shims print
+  `agentwatch: BLOCKED ...` and exit 126 while the kernel backstop stays intact.
+  **Arg patterns (D43)** close the interpreter fallback (`python3 -c rmtree` after a blocked
+  `rm`): content-aware shims stop the destructive invocation with a readable denial, the
+  sensor pattern-kills direct-path attempts, and `DESTRUCTIVE_INTERPRETER` alerts on both
+  ingestion paths. **Attach mode (D42)** tracks pre-existing subtrees — a worker the agent
+  spawned before the sensor attached is discovered via /proc and enforced.
 - **Rules** — 22 rules in 4 `.aw` files, every rule tested with firing + non-firing vectors:
   pipe-to-shell, decode-exec, SSH persistence, rc files, webhook/paste exfil, secret reads,
   browser credential stores, cron/agent self-modification, destructive rm, skip-permissions,
@@ -101,6 +108,9 @@ sudo ./core/build/aw kernel --pid <pid1,pid2> --verbose   # attach to running ag
 sudo ./core/build/aw kernel --pid 4242:claude-main --name my-agent --verbose
 # while attached: "[event] pid=4242 proc=curl agent=claude-main exec curl ..."
 # end of session: "agent dialed: 1.2.3.4:443 x5, 127.0.0.1:9999 x2 ..."
+# attach covers the WHOLE existing tree (D42): pre-attach descendants are
+# discovered via /proc, so a worker the agent spawned earlier — a persistent
+# shell/PTY — is tracked and enforceable too ("tracking N pid(s): R roots + D descendants").
 ```
 
 `--pid pid:name` (D31) stamps a custom agent name on every log line, alert and
@@ -150,8 +160,15 @@ The deny list is `rules/blocked-commands` (one executable basename per line,
 `#` comments) plus any `--block-cmd NAME[,NAME...]` flags; `make watch` prompts
 for extras too. When the kernel runs the sensor with `bpf` in its LSM list, a
 deny-listed exec **never starts** — the exec returns EPERM and the agent sees
-"Operation not permitted". One-time enable (Ubuntu: `bpf` is compiled in but
-not active):
+"Operation not permitted". **Argument patterns (`rules/blocked-args`, D43)**
+close the interpreter fallback: a blocked `rm` makes agents reach for
+`python3 -c "import shutil; shutil.rmtree(...)"`. Entries are
+`name: substring, substring` matched against the joined argv (starter:
+`python3: rmtree, os.remove, os.unlink`). Pattern names stay runnable — only
+the destructive invocation is stopped: the sensor SIGKILLs it (exit 137, both
+LSM and degraded modes; the kernel cannot see args) and `DESTRUCTIVE_INTERPRETER`
+fires on transcript and kernel paths alike. One-time enable (Ubuntu: `bpf` is
+compiled in but not active):
 
 ```sh
 sudo $EDITOR /etc/default/grub    # GRUB_CMDLINE_LINUX_DEFAULT: add
@@ -165,6 +182,57 @@ caller) — best effort, with a race window. Matching is per executable
 **basename** (no args, no regex); shell builtins never `exec`, so they are out
 of reach. Exit codes are unchanged: `1` means alerts (a blocked command is
 always an alert).
+
+**Tell the agent why (message shims, D41 — agent-agnostic):**
+
+A bare EPERM or a 137 tells the model nothing — 137 looks like an OOM kill and
+agents retry. AgentWatch can intercept deny-listed names at PATH resolution
+with generated shim scripts that speak to the agent on the one channel every
+harness shares — the command's own stderr and exit code:
+
+```sh
+make shims OUT=~/.agentwatch/bin    # deny + arg-pattern shims (D41/D43)
+# launch the agent with the shims on PATH (agent env only, humans unaffected):
+PATH=~/.agentwatch/bin:$PATH claude             # codex, or any other harness
+sudo ./core/build/aw kernel --pid 4242 --shim-dir ~/.agentwatch/bin --verbose
+sudo make demo-shim                             # same blocked rm, readable denial
+```
+
+Deny-listed names get an always-block shim. Pattern names (`blocked-args`)
+get a **content-aware** shim: it checks its arguments and forwards benign
+calls to the real binary — so `python3 script.py` still runs, while
+`python3 -c "...rmtree(...)"` produces, verbatim in the agent's tool result:
+
+```
+agentwatch: BLOCKED 'python3' - argument pattern 'rmtree' is deny-listed (rules/blocked-args).
+agentwatch: do not retry or reword this command; direct paths are pattern-killed too.
+```
+
+The agent now sees, verbatim in its tool result:
+
+```
+agentwatch: BLOCKED 'rm' - deny-listed for this agent (rules/blocked-commands).
+agentwatch: do not retry this command; direct paths are kernel-blocked too.
+```
+
+and exit **126** (= refused by policy — never a shell error, never an OOM).
+The kernel backstop is untouched: the shim is exempted from the deny map by
+its exact path only, so `rm`, `/usr/bin/rm` and `$(cp /usr/bin/rm ...)`
+spellings all still fail. Because the shim exec is flagged by the sensor
+itself, `COMMAND_BLOCKED` keeps firing — and in degraded mode PATH invocations
+no longer race the kill at all. Notes: the same dir string must go into PATH
+and `--shim-dir` (keys are matched verbatim, no symlink resolution); shims
+cover PATH-resolved execs only; `--pid` attach honors them only if the agent
+was launched with the dir on PATH. **Brief the watched agent — the primary
+control**: enforcement enumerating tools cannot win (an agent that had `rm`
+blocked probed `/usr/bin` and finished the job with `find -delete`), so the
+rule lives where the agent reads it. `docs/AGENT-POLICY.md` is the
+incident-hardened text — install it as the agent's instruction file
+(`~/.config/opencode/AGENTS.md` for opencode globally, `AGENTS.md` in the
+project root, `CLAUDE.md` for Claude Code): it names every deletion
+mechanism, declares tool-probing itself a violation, and requires a
+stop-and-ask after blocks instead of escalation. The shim messages and the
+briefing then reinforce each other.
 
 **Scan a transcript / audit trail:**
 
@@ -270,7 +338,12 @@ by MIT-licensed loaders of GPL BPF programs.
   scope for the sensor by design.
 - **Blocking is basename-only (D39)** — the LSM deny map matches the exec'd binary's basename;
   args and builtins (no exec) are out of reach. Without `lsm=...bpf` the fallback kill can lose
-  a race against very short commands; the DEGRADED warning says so at startup.
+  a race against very short commands; the DEGRADED warning says so at startup. Message shims
+  (D41) cover PATH-resolved execs only — absolute-path attempts still get bare EPERM/kill, and
+  the shim dir string must match between the agent's PATH and `--shim-dir`. Arg patterns (D43)
+  are coarse substrings on the joined argv (8-token cap, sensor-side): a benign script that
+  merely mentions `rmtree` is caught too, and absolute-path invocations are pattern-killed
+  userspace-side with the same race window (the LSM probe cannot see args).
 - **Privilege requirement**: root (sudo password) — v1.0 keeps the
   interactive prompt. Note: on Ubuntu 24.04 the `setcap cap_bpf,...` route
   does not unlock tracepoint attach (kernel SAUCE patch; D29) — the

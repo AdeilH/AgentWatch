@@ -1,5 +1,6 @@
-"""awpy CLI: `python -m awpy eval corpus`, `python -m awpy demo` and
-`python -m awpy ship --telemetry FILE` (D32: Elasticsearch/ClickHouse sinks)."""
+"""awpy CLI: `python -m awpy eval corpus`, `python -m awpy demo`,
+`python -m awpy ship --telemetry FILE` (D32: Elasticsearch/ClickHouse sinks)
+and `python -m awpy shims --out DIR` (D41: readable-denial PATH shims)."""
 
 from __future__ import annotations
 
@@ -27,6 +28,17 @@ def main(argv: list[str] | None = None) -> int:
     p_ship.add_argument("--ch-table", default="events")
     p_ship.add_argument("--batch-size", type=int, default=50)
     p_ship.add_argument("--no-follow", action="store_true", help="ship to EOF and exit")
+    p_shims = sub.add_parser(
+        "shims", help="write PATH shims that give blocked agents a readable denial (D41)"
+    )
+    p_shims.add_argument("--out", required=True, type=Path, help="directory for the shim scripts")
+    p_shims.add_argument("--rules", default="rules", type=Path, help="rules dir (deny list source)")
+    p_shims.add_argument(
+        "--block-cmd",
+        action="append",
+        default=[],
+        help="extra deny names, comma-separated (repeatable, matches aw kernel --block-cmd)",
+    )
     args = parser.parse_args(argv)
     if args.command == "eval":
         return eval_mod.main(args.corpus_dir, args.rules)
@@ -45,9 +57,14 @@ def main(argv: list[str] | None = None) -> int:
                 follow=not args.no_follow,
             )
         )
+    if args.command == "shims":
+        from . import shims
+
+        return shims.main(args.rules, args.block_cmd, args.out)
     from . import demo  # imported lazily; demo lands in phase 8
 
     return demo.main()
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

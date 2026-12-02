@@ -64,3 +64,9 @@ rule DESTRUCTIVE_RM_WIDE "rm -rf anywhere outside system paths" medium {
                     command matches rm_force && !command matches system_path
     why "recursive forced deletion from an agent tree — confirm the target was meant to be destroyed (the system-prefix variant is the high rule)"
 }
+
+rule DESTRUCTIVE_INTERPRETER "interpreter used to delete files" high {
+    match any where command matches r"\b(python3?|perl|ruby|node)\b" &&
+                    command matches r"rmtree\(|os\.remove\(|os\.unlink\(|unlink\(|fs\.unlinkSync\(|rm\('-rf"
+    why "a basename block on rm is not enough — the agent reached for an interpreter to delete instead (D43)"
+}
